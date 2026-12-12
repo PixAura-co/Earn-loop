@@ -775,7 +775,7 @@ function pageHome() {
   let h = `<div ${R('page-head')}><div><h1 class="large-title">Earn Loop</h1><p class="sub">Your Telegram giveaways, in one place.</p></div></div>`;
   if (!REMOTE) h += `<div ${R('card note')} style="margin-bottom:16px">${icon('info', 'sm')}<span>Preview mode. Your data stays in this browser. Connect Supabase to sync across devices and turn on Telegram verification.</span></div>`;
   if (!gs.length && !acc.length) {
-    h += `<div ${R('card stack')}><h3 style="font-size:20px">Get started</h3><p class="muted">Add a giveaway by pasting its instructions. Earn Loop turns them into a checklist you can work through.</p><div class="btn-row"><button class="btn" data-act="add-giveaway">${icon('plus', 'sm')}Add giveaway</button><button class="btn secondary" data-act="add-account">Add account</button></div></div>`;
+    h += `<div ${R('card stack')} style="margin-bottom:16px"><h3 style="font-size:20px">Get started</h3><p class="muted">Add a giveaway by pasting its instructions. Earn Loop turns them into a checklist you can work through.</p><div class="btn-row"><button class="btn" data-act="add-giveaway">${icon('plus', 'sm')}Add giveaway</button><button class="btn secondary" data-act="add-account">Add account</button></div></div>`;
   }
   h += `<div class="tiles">` + tiles.map(t => `<div ${R()}><div class="tile"><div class="n" data-count="${t[1]}">${t[1]}</div><div class="l">${t[0]}</div><div class="s">${esc(t[2])}</div></div></div>`).join('') + `</div>`;
   if (soon.length && S.settings.notify_in_app) {
