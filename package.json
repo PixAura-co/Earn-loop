@@ -1,0 +1,11 @@
+{
+  "name": "earn-loop",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Earn Loop: an Apple-inspired Telegram giveaway companion",
+  "scripts": {
+    "test": "TZ=Africa/Lagos node tests/unit.mjs && node tests/ui.mjs && node tests/remote.mjs",
+    "test:unit": "TZ=Africa/Lagos node tests/unit.mjs"
+  },
+  "devDependencies": { "playwright": "^1.48.0" }
+}

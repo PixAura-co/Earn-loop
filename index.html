@@ -1,0 +1,1333 @@
+<!doctype html>
+<html lang="en" data-theme="system">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Earn Loop keeps your Telegram giveaways organised.">
+<title>Earn Loop</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --font:system-ui,-apple-system,"SF Pro Text","SF Pro Display","Helvetica Neue",Arial,sans-serif;
+  --bg:#ffffff; --bg2:#f5f5f7; --bg3:#ebebed; --seg:#ffffff;
+  --text:#1d1d1f; --text2:#6e6e73; --text3:#a1a1a6;
+  --line:rgba(0,0,0,.08); --glass:rgba(255,255,255,.78); --glass-line:rgba(0,0,0,.08);
+  --shadow:0 12px 40px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.06);
+  --accent:#000000; --accent-text:#ffffff; --danger:#d70015; --warn:#a05a00;
+  --scrim:rgba(0,0,0,.28); --glass2:rgba(255,255,255,.92);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#000000; --bg2:#1c1c1e; --bg3:#2c2c2e; --seg:#48484a;
+    --text:#f5f5f7; --text2:#98989d; --text3:#636366;
+    --line:rgba(255,255,255,.1); --glass:rgba(28,28,30,.78); --glass-line:rgba(255,255,255,.12);
+    --shadow:0 12px 40px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.4);
+    --accent:#ffffff; --accent-text:#000000; --danger:#ff453a; --warn:#ff9f0a; --scrim:rgba(0,0,0,.5); --glass2:rgba(28,28,30,.92);
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#000000; --bg2:#1c1c1e; --bg3:#2c2c2e; --seg:#48484a;
+  --text:#f5f5f7; --text2:#98989d; --text3:#636366;
+  --line:rgba(255,255,255,.1); --glass:rgba(28,28,30,.78); --glass-line:rgba(255,255,255,.12);
+  --shadow:0 12px 40px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.4);
+  --accent:#ffffff; --accent-text:#000000; --danger:#ff453a; --warn:#ff9f0a; --scrim:rgba(0,0,0,.5); --glass2:rgba(28,28,30,.92);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;color-scheme:light dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.4 var(--font);letter-spacing:-.012em;-webkit-font-smoothing:antialiased;transition:background-color .35s,color .35s}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;letter-spacing:inherit}
+input,textarea,select{font:inherit;color:inherit;letter-spacing:inherit}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--text);outline-offset:2px;border-radius:8px}
+[hidden]{display:none!important}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ic.sm{width:18px;height:18px}.ic.lg{width:28px;height:28px}
+
+/* layout */
+#main{max-width:720px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 20px calc(170px + env(safe-area-inset-bottom))}
+.auth-mode #main{padding-bottom:40px}
+.auth-mode .nav,.auth-mode .fab{display:none}
+.large-title{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:-.03em}
+.sub{color:var(--text2);margin-top:6px;font-size:15px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+.section-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin:30px 4px 10px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--text2)}.faint{color:var(--text3)}
+.small{font-size:13px;line-height:1.35}
+.trunc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* motion */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slide{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes ring{from{stroke-dashoffset:327}}
+@keyframes bar{from{transform:scaleX(0)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes shimmer{from{background-position:200% 0}to{background-position:-200% 0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.animate .rise{animation:rise .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0) * 50ms)}
+.animate.detail{animation:slide .45s cubic-bezier(.2,.8,.2,1) both}
+.spin{animation:spin .8s linear infinite}
+
+/* cards, groups */
+.card{background:var(--bg2);border-radius:22px;padding:18px}
+.group{background:var(--bg2);border-radius:22px;overflow:hidden}
+.row{display:flex;align-items:center;gap:14px;min-height:56px;padding:12px 16px;width:100%;text-align:left;position:relative;transition:background-color .2s}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--line)}
+button.row:active,a.row:active{background:var(--bg3)}
+.row .lead{width:32px;height:32px;border-radius:10px;background:var(--bg3);display:grid;place-items:center;flex:none}
+.row .t{font-size:17px}.row .d{font-size:13px;color:var(--text2);margin-top:1px}
+.row .end{color:var(--text2);font-size:15px;display:flex;align-items:center;gap:6px}
+.row.danger .t{color:var(--danger)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:560px){.tiles{grid-template-columns:repeat(3,1fr)}}
+.tiles .tile:last-child:nth-child(odd){grid-column:1/-1}
+@media(min-width:560px){.tiles .tile:last-child:nth-child(odd){grid-column:auto}}
+.tile{background:var(--bg2);border-radius:22px;padding:16px 18px 18px}
+.tile .n{font-size:40px;font-weight:600;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.tile .l{font-size:15px;margin-top:10px}.tile .s{font-size:13px;color:var(--text2);margin-top:2px}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:50px;padding:0 22px;border-radius:999px;background:var(--accent);color:var(--accent-text);font-weight:600;transition:transform .2s cubic-bezier(.3,.7,.4,1.4),opacity .2s;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+.btn.block{width:100%}
+.btn.secondary{background:var(--bg3);color:var(--text)}
+.btn.danger{background:var(--bg3);color:var(--danger)}
+.btn.sm{height:36px;padding:0 16px;font-size:15px}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--bg3);transition:transform .2s cubic-bezier(.3,.7,.4,1.4),background-color .2s;flex:none}
+.icon-btn:active{transform:scale(.9)}
+.icon-btn.glass{background:var(--glass);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);border:1px solid var(--glass-line)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row>.btn{flex:1}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{font-size:13px;font-weight:600;color:var(--text2);padding-left:4px}
+.field>span em{font-style:normal;font-weight:400;color:var(--text3)}
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=datetime-local],textarea,select{width:100%;background:var(--bg3);border:0;border-radius:16px;padding:13px 16px;font-size:17px;outline:none;transition:box-shadow .2s}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 2px var(--text3)}
+textarea{resize:vertical;min-height:120px;line-height:1.4}
+select{appearance:none;-webkit-appearance:none}
+.inline{display:flex;gap:8px}.inline input{flex:1}
+.err{color:var(--danger);font-size:14px;padding-left:4px}
+.note{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--text2);line-height:1.4}
+.note .ic{margin-top:1px}
+
+/* segmented */
+.seg{--n:3;--i:0;position:relative;display:flex;background:var(--bg3);border-radius:14px;padding:3px}
+.seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n));border-radius:11px;background:var(--seg);box-shadow:0 1px 4px rgba(0,0,0,.12);transform:translateX(calc(var(--i) * 100%));transition:transform .35s cubic-bezier(.3,.9,.3,1.1)}
+.seg button{position:relative;flex:1;height:36px;border-radius:11px;font-size:15px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:6px;color:var(--text2);transition:color .2s}
+.seg button[aria-checked=true]{color:var(--text);font-weight:600}
+
+/* switch + slider */
+.switch{width:51px;height:31px;border-radius:999px;background:var(--bg3);position:relative;flex:none;transition:background-color .3s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.3);transition:transform .35s cubic-bezier(.3,.9,.3,1.2),background-color .3s}
+.switch[aria-checked=true]{background:var(--accent)}
+.switch[aria-checked=true]::after{transform:translateX(20px);background:var(--accent-text)}
+.switch[disabled]{opacity:.4;pointer-events:none}
+input[type=range]{--p:50%;-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p),var(--bg3) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;margin-top:-12px;border:0;box-shadow:0 2px 10px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.12);transition:transform .2s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:var(--bg3)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:2px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 2px 10px rgba(0,0,0,.28)}
+
+/* pills, avatar, progress */
+.pill{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--bg3);color:var(--text2);white-space:nowrap}
+.pill.solid{background:var(--accent);color:var(--accent-text)}
+.pill.line{background:transparent;box-shadow:inset 0 0 0 1px var(--text3)}
+.avatar{width:52px;height:52px;border-radius:50%;background:var(--bg3);display:grid;place-items:center;font-weight:600;font-size:20px;color:var(--text2);overflow:hidden;flex:none}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.bar{height:5px;border-radius:3px;background:var(--bg3);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:3px;transform-origin:left;transition:width .5s cubic-bezier(.3,.9,.3,1)}
+.animate .bar>i{animation:bar .8s cubic-bezier(.2,.8,.2,1) both}
+
+/* cards in lists */
+.gcard{display:block;width:100%;text-align:left;background:var(--bg2);border-radius:22px;padding:16px 18px;transition:transform .25s cubic-bezier(.3,.7,.4,1.4)}
+.gcard:active{transform:scale(.975)}
+.gcard h3{font-size:17px;font-weight:600}
+.gcard .meta{display:flex;align-items:center;gap:8px;color:var(--text2);font-size:13px;margin:4px 0 14px;flex-wrap:wrap}
+.gcard .foot{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--text2)}
+.gcard .foot .bar{flex:1}
+.acct{display:flex;flex-direction:column;gap:14px}
+.acct-top{display:flex;gap:14px;align-items:center}
+.acct h3{font-size:17px;font-weight:600}
+
+/* detail */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.hero{display:flex;align-items:center;gap:22px;margin:22px 0}
+.ringbox{position:relative;width:110px;height:110px;flex:none}
+.ringbox svg{width:110px;height:110px;transform:rotate(-90deg)}
+.ringbox circle{fill:none;stroke-width:9;stroke-linecap:round}
+.ringbox .tr{stroke:var(--bg3)}
+.ringbox .fg{stroke:var(--accent);stroke-dasharray:327;transition:stroke-dashoffset .6s cubic-bezier(.3,.9,.3,1)}
+.animate .ringbox .fg{animation:ring 1s cubic-bezier(.2,.8,.2,1) both}
+.ringbox b{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;font-weight:600;letter-spacing:-.03em}
+.req{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;position:relative}
+.req+.req::before{content:"";position:absolute;top:0;left:56px;right:0;height:1px;background:var(--line)}
+.chk{width:26px;height:26px;border-radius:50%;border:2px solid var(--text3);display:grid;place-items:center;flex:none;margin-top:1px;transition:background-color .25s,border-color .25s,transform .2s;color:var(--accent-text)}
+.chk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.chk svg path{stroke-dasharray:24}
+[aria-checked=true]>.chk{background:var(--accent);border-color:var(--accent)}
+[aria-checked=true]>.chk svg{opacity:1}
+.just .chk{animation:pop .4s}
+.just .chk svg path{animation:draw .35s .05s both}
+.req .txt{flex:1;min-width:0;text-align:left;font-size:16px;line-height:1.35}
+.req[data-done=true] .txt .tt{color:var(--text2);text-decoration:line-through;text-decoration-color:var(--text3)}
+.req .kind{font-size:12px;color:var(--text3);margin-top:2px;display:flex;gap:6px;align-items:center}
+.req .acts{display:flex;gap:4px;align-items:center}
+.req .acts .icon-btn{width:34px;height:34px;background:transparent}
+.stepper{display:inline-flex;align-items:center;gap:2px;background:var(--bg3);border-radius:999px;margin-top:8px}
+.stepper button{width:32px;height:30px;display:grid;place-items:center}
+.stepper b{min-width:56px;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+.empty{text-align:center;padding:54px 24px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.empty .big{width:68px;height:68px;border-radius:24px;background:var(--bg2);display:grid;place-items:center;margin-bottom:6px;color:var(--text2)}
+.empty h3{font-size:20px;font-weight:600}.empty p{color:var(--text2);max-width:300px;font-size:15px}
+.empty .btn{margin-top:12px}
+details.card summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.card summary::-webkit-details-marker{display:none}
+details.card[open] summary .ic{transform:rotate(90deg)}
+details.card summary .ic{transition:transform .25s}
+.pre{white-space:pre-wrap;word-break:break-word;font-size:14px;color:var(--text2);margin-top:12px;max-height:260px;overflow:auto}
+
+/* nav */
+.nav{--n:5;--i:0;position:fixed;z-index:30;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100vw - 28px),420px);display:flex;padding:5px;border-radius:999px;background:var(--glass2);backdrop-filter:blur(36px) saturate(180%);-webkit-backdrop-filter:blur(36px) saturate(180%);border:1px solid var(--glass-line);box-shadow:var(--shadow)}
+.nav-ind{position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/var(--n));border-radius:999px;background:var(--bg3);transform:translateX(calc(var(--i) * 100%));transition:transform .45s cubic-bezier(.3,.9,.3,1.1)}
+.nav a{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;font-size:10.5px;font-weight:600;color:var(--text2);border-radius:999px;transition:color .25s}
+.nav a .ic{width:22px;height:22px;transition:transform .3s cubic-bezier(.3,.9,.3,1.3)}
+.nav a[aria-current=page]{color:var(--text)}
+.nav a[aria-current=page] .ic{transform:scale(1.08)}
+.fab{position:fixed;z-index:29;right:max(20px,calc(50vw - 360px + 20px));bottom:calc(92px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;box-shadow:var(--shadow);transition:transform .3s cubic-bezier(.3,.9,.3,1.3);animation:pop .5s .2s both}
+.fab:active{transform:scale(.9)}
+.fab .ic{width:26px;height:26px;stroke-width:2.4}
+@media(min-width:1000px){
+  .nav{left:24px;top:50%;bottom:auto;transform:translateY(-50%);width:76px;flex-direction:column;padding:6px;border-radius:38px}
+  .nav-ind{left:6px;right:6px;top:6px;bottom:auto;width:auto;height:calc((100% - 12px)/var(--n));transform:translateY(calc(var(--i) * 100%))}
+  .nav a{padding:12px 0 10px}
+  .fab{bottom:36px;right:max(36px,calc(50vw - 360px - 30px))}
+  #main{padding-bottom:120px}
+}
+
+/* sheets */
+.sheet-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;padding:0 8px calc(8px + env(safe-area-inset-bottom))}
+.scrim{position:absolute;inset:0;background:var(--scrim);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;transition:opacity .3s}
+.sheet{position:relative;width:min(100%,520px);max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;border-radius:36px;background:var(--glass);backdrop-filter:blur(44px) saturate(190%);-webkit-backdrop-filter:blur(44px) saturate(190%);border:1px solid var(--glass-line);box-shadow:var(--shadow);padding:22px 22px 22px;transform:translateY(60px) scale(.95);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.25,1.08),opacity .3s}
+.sheet-wrap.in .scrim{opacity:1}
+.sheet-wrap.in .sheet{transform:none;opacity:1}
+.sheet-wrap.out .sheet{transform:translateY(40px) scale(.97);opacity:0;transition-duration:.25s}
+.sheet-wrap.out .scrim{opacity:0}
+@media(min-width:700px){.sheet-wrap{align-items:center}}
+.sheet-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sheet-h h2{font-size:22px;font-weight:700;letter-spacing:-.025em}
+.sheet-h .icon-btn{width:34px;height:34px}
+.chips{display:flex;flex-direction:column;border-radius:18px;background:var(--bg3);overflow:hidden;max-height:240px;overflow-y:auto}
+.chip{display:flex;gap:12px;align-items:center;padding:11px 14px;font-size:15px;position:relative}
+.chip+.chip::before{content:"";position:absolute;top:0;left:14px;right:0;height:1px;background:var(--line)}
+.chip .x{margin-left:auto;width:30px;height:30px}
+
+/* toast */
+#toasts{position:fixed;z-index:80;top:calc(12px + env(safe-area-inset-top));left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;padding:0 14px}
+.toast{pointer-events:auto;max-width:440px;display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:999px;background:var(--glass);backdrop-filter:blur(36px) saturate(180%);-webkit-backdrop-filter:blur(36px) saturate(180%);border:1px solid var(--glass-line);box-shadow:var(--shadow);font-size:15px;font-weight:500;animation:rise .45s cubic-bezier(.2,.9,.3,1.2) both;transition:opacity .3s,transform .3s}
+.toast.out{opacity:0;transform:translateY(-10px)}
+.toast.error .ic{color:var(--danger)}
+
+/* auth + skeleton */
+.auth{max-width:380px;margin:12vh auto 0;display:flex;flex-direction:column;gap:14px}
+.logo{width:76px;height:76px;border-radius:22px;background:var(--accent);color:var(--accent-text);display:grid;place-items:center;margin-bottom:10px}
+.logo .ic{width:40px;height:40px;stroke-width:2.2}
+.sk{border-radius:22px;background:linear-gradient(100deg,var(--bg2) 30%,var(--bg3) 50%,var(--bg2) 70%);background-size:300% 100%;animation:shimmer 1.6s linear infinite}
+.act-day{font-size:13px;font-weight:600;color:var(--text2);margin:24px 4px 8px}
+.act-i{display:flex;gap:12px;padding:12px 16px;position:relative;align-items:flex-start}
+.act-i+.act-i::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:var(--line)}
+.act-i .lead{width:32px;height:32px;border-radius:10px;background:var(--bg3);display:grid;place-items:center;flex:none;margin-top:1px}
+.act-i.warn .lead{color:var(--warn)}.act-i.error .lead{color:var(--danger)}
+.act-i .m{font-size:15px;line-height:1.35}.act-i .w{font-size:12px;color:var(--text2);margin-top:2px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></symbol>
+<symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+<symbol id="i-badge" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-1.04 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98 1.04 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+<symbol id="i-unlink" viewBox="0 0 24 24"><path d="m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"/><path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"/><line x1="8" x2="8" y1="2" y2="5"/><line x1="2" x2="5" y1="8" y2="8"/><line x1="16" x2="16" y1="19" y2="22"/><line x1="19" x2="22" y1="16" y2="16"/></symbol>
+<symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></symbol>
+<symbol id="i-loop" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3.2-6.9"/><path d="M21 3v6h-6"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></symbol>
+</defs>
+</svg>
+
+<div id="toasts" aria-live="polite"></div>
+<main id="main" tabindex="-1"></main>
+<button id="fab" class="fab" hidden></button>
+<nav class="nav" id="nav" aria-label="Main" style="--i:0">
+  <span class="nav-ind"></span>
+  <a href="#/home" data-nav="home"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
+  <a href="#/accounts" data-nav="accounts"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><span>Accounts</span></a>
+  <a href="#/giveaways" data-nav="giveaways"><svg class="ic" aria-hidden="true"><use href="#i-gift"/></svg><span>Giveaways</span></a>
+  <a href="#/activity" data-nav="activity"><svg class="ic" aria-hidden="true"><use href="#i-activity"/></svg><span>Activity</span></a>
+  <a href="#/settings" data-nav="settings"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Settings</span></a>
+</nav>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+
+<script>
+(() => {
+'use strict';
+const VERSION = '3.0.0';
+/* Filled in at deploy time (see README). The anon key is public by design. Never put a service role key here. */
+const CONFIG = { SUPABASE_URL: '__SUPABASE_URL__', SUPABASE_ANON_KEY: '__SUPABASE_ANON_KEY__' };
+const SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
+const isSet = v => !!v && !String(v).startsWith('__');
+const REMOTE = isSet(CONFIG.SUPABASE_URL) && isSet(CONFIG.SUPABASE_ANON_KEY);
+
+/*LOGIC-START*/
+const MON_RE = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const MONTHS = { jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11 };
+const REQ_TYPES = ['join', 'bot', 'referral', 'task', 'condition'];
+const EMOJI = /[\p{Extended_Pictographic}️‍⃣]/gu;
+const URL_RE = /(?<![\w.@])(?:https?:\/\/)?(?:www\.)?(?:t|telegram)\.me\/[A-Za-z0-9_+\/\-?=&%.~]+|https?:\/\/[^\s<>()\[\]"']+/gi;
+
+function safeUrl(u) {
+  if (!u) return null;
+  u = String(u).trim().replace(/[)\]>.,;:!?'"]+$/, '');
+  if (!/^https?:\/\//i.test(u)) {
+    if (/^(www\.)?(t|telegram)\.me\//i.test(u)) u = 'https://' + u; else return null;
+  }
+  try {
+    const x = new URL(u);
+    if (x.protocol !== 'https:' && x.protocol !== 'http:') return null;
+    if (x.href.length > 500) return null;
+    return x.href;
+  } catch { return null; }
+}
+function cleanLine(l) {
+  return String(l).replace(EMOJI, ' ').replace(/^[\s\-*•·▪▫‣◦►▶→>✓✔☑]+/, '').replace(/^\(?\d{1,2}[.)]\s+/, '').replace(/\s+/g, ' ').trim();
+}
+function readTime(s) {
+  s = s.slice(0, 36);
+  let m = s.match(/\b(\d{1,2}):(\d{2})\s*(am|pm)?/i);
+  if (m) { let h = +m[1]; const mi = +m[2]; const ap = (m[3] || '').toLowerCase(); if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; if (h < 24 && mi < 60) return { h, m: mi }; }
+  m = s.match(/\b(\d{1,2})\s*(am|pm)\b/i);
+  if (m) { let h = +m[1]; const ap = m[2].toLowerCase(); if (h >= 1 && h <= 12) { if (ap === 'pm' && h < 12) h += 12; if (ap === 'am' && h === 12) h = 0; return { h, m: 0 }; } }
+  if (/\bmidnight\b/i.test(s)) return { h: 23, m: 59 };
+  if (/\bnoon\b/i.test(s)) return { h: 12, m: 0 };
+  return null;
+}
+function buildDate(now, y, mo, d, t) {
+  const hasYear = y != null;
+  if (y != null && y < 100) y += 2000;
+  y = y ?? now.getFullYear();
+  const h = t ? t.h : 23, mi = t ? t.m : 59;
+  let dt = new Date(y, mo, d, h, mi, 0, 0);
+  if (isNaN(dt) || dt.getMonth() !== mo || dt.getDate() !== d) return null;
+  if (!hasYear && dt < new Date(now.getTime() - 864e5)) dt = new Date(y + 1, mo, d, h, mi, 0, 0);
+  return dt;
+}
+function findDates(line, now) {
+  const out = [];
+  const used = [];
+  const free = (a, b) => !used.some(([x, y]) => a < y && b > x);
+  const take = (a, b, dt) => { if (dt && free(a, b)) { used.push([a, b]); out.push({ at: a, date: dt }); } };
+  let m;
+  const iso = /\b(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{1,2}):(\d{2}))?/g;
+  while ((m = iso.exec(line))) take(m.index, m.index + m[0].length, buildDate(now, +m[1], +m[2] - 1, +m[3], m[4] ? { h: +m[4], m: +m[5] } : readTime(line.slice(m.index + m[0].length))));
+  const dmy = new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(' + MON_RE + ')\\b\\.?(?:,?\\s+(\\d{4}))?', 'gi');
+  while ((m = dmy.exec(line))) take(m.index, m.index + m[0].length, buildDate(now, m[3] ? +m[3] : null, MONTHS[m[2].slice(0, 3).toLowerCase()], +m[1], readTime(line.slice(m.index + m[0].length))));
+  const mdy = new RegExp('\\b(' + MON_RE + ')\\b\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?', 'gi');
+  while ((m = mdy.exec(line))) take(m.index, m.index + m[0].length, buildDate(now, m[3] ? +m[3] : null, MONTHS[m[1].slice(0, 3).toLowerCase()], +m[2], readTime(line.slice(m.index + m[0].length))));
+  const sl = /\b(\d{1,2})[\/.](\d{1,2})[\/.](\d{4}|\d{2})\b/g;
+  while ((m = sl.exec(line))) take(m.index, m.index + m[0].length, buildDate(now, +m[3], +m[2] - 1, +m[1], readTime(line.slice(m.index + m[0].length))));
+  const rel = /\b(?:in|within|next|for the next)\s+(\d{1,3})\s*(hours?|hrs?|h|days?|d|minutes?|mins?)\b/gi;
+  while ((m = rel.exec(line))) { const n = +m[1], u = m[2][0].toLowerCase(); take(m.index, m.index + m[0].length, new Date(now.getTime() + n * (u === 'd' ? 864e5 : u === 'm' ? 6e4 : 36e5))); }
+  const rel2 = /\b(\d{1,3})\s*(hours?|hrs?|days?)\s*(?:left|remaining|to go)\b/gi;
+  while ((m = rel2.exec(line))) { const n = +m[1], u = m[2][0].toLowerCase(); take(m.index, m.index + m[0].length, new Date(now.getTime() + n * (u === 'd' ? 864e5 : 36e5))); }
+  const td = /\b(today|tonight|tomorrow)\b/gi;
+  while ((m = td.exec(line))) {
+    const add = m[1].toLowerCase() === 'tomorrow' ? 1 : 0;
+    const t = readTime(line.slice(m.index + m[0].length)) || { h: 23, m: 59 };
+    take(m.index, m.index + m[0].length, new Date(now.getFullYear(), now.getMonth(), now.getDate() + add, t.h, t.m, 0, 0));
+  }
+  return out;
+}
+function parseDeadline(text, now = new Date()) {
+  const STRONG = /\b(ends?|ending|deadline|closes?|closing|until|till|expires?|expiry|last day)\b/i;
+  const WEAK = /\b(draw|winners?|announce\w*|by|before)\b/i;
+  let best = null;
+  String(text).split(/\n/).forEach((line, idx) => {
+    const found = findDates(line, now);
+    if (!found.length) return;
+    const score = STRONG.test(line) ? 0 : WEAK.test(line) ? 1 : 2;
+    found.sort((a, b) => a.at - b.at);
+    if (!best || score < best.score) best = { score, idx, date: found[0].date };
+  });
+  return best ? best.date : null;
+}
+function classifyTg(url) {
+  let parts;
+  try { parts = new URL(url).pathname.split('/').filter(Boolean); } catch { return null; }
+  if (!parts.length) return null;
+  const p0 = parts[0];
+  if (p0.startsWith('+') || p0.toLowerCase() === 'joinchat' || p0.toLowerCase() === 'addlist') return { kind: 'join', name: null };
+  if (p0.toLowerCase() === 'boost' && parts[1]) return { kind: 'boost', name: parts[1] };
+  if (p0.toLowerCase() === 'c') return { kind: 'post', name: null };
+  if (parts[1] && /^\d+$/.test(parts[1])) return { kind: 'post', name: p0 };
+  if (/bot$/i.test(p0)) return { kind: 'bot', name: p0 };
+  if (/^[A-Za-z][A-Za-z0-9_]{3,31}$/.test(p0)) return { kind: 'join', name: p0 };
+  return null;
+}
+const VERBS = /\b(like|share|comment|repost|retweet|follow|subscribe|react|boost|vote|tag|post|send|dm|screenshot|forward|story|stories|notifications?|pin|join|enter|register|sign up|click|tap|open|visit|complete|watch|download|install|invite)\b/i;
+const COND = /\b(must|only|eligible|eligibility|open to|resident|residents|age|years old|\d{2}\+|worldwide|global|premium|one entry|per person|no bots|not eligible|excluded|valid|restricted|winners? will|winner is)\b/i;
+const REFER_NUM = /\b(?:refer|referral|referrals|invite|invites|inviting|bring|add)\b[^.\n]*?\b(\d{1,3})\s*\+?\s*(?:new\s+)?(?:friends?|people|persons?|members?|users?|referrals?|contacts)\b/i;
+const REFER_NUM2 = /\b(\d{1,3})\s*\+?\s*(?:new\s+)?(?:friends?|people|persons?|members?|users?|referrals?)\b[^.\n]*?\b(?:refer|referral|invite|joins?\b)/i;
+const SKIP_LINE = /^(ends?|ending|deadline|closes?|closing|draw|winners?\s+(?:announced|will be announced)|prize pool)\b/i;
+
+function extractGiveaway(text, opts = {}) {
+  const now = opts.now || new Date();
+  const sourceUrl = safeUrl(opts.sourceUrl);
+  const src = String(text || '').replace(/\r/g, '').slice(0, 20000);
+  const reqs = [];
+  const seen = new Set();
+  const add = r => {
+    const key = r.type + '|' + (r.url || r.text.toLowerCase());
+    if (seen.has(key) || reqs.length >= 30) return;
+    seen.add(key);
+    reqs.push({ id: 'r' + Math.random().toString(36).slice(2, 10), done: false, ...r });
+  };
+  const handlesSeen = new Set();
+  const lines = src.split('\n');
+  for (const raw of lines) {
+    const line = cleanLine(raw);
+    if (!line) continue;
+    let consumed = false;
+    const refN = line.match(REFER_NUM) || line.match(REFER_NUM2);
+    if (refN) {
+      add({ type: 'referral', text: line.slice(0, 200), target: Math.max(1, Math.min(1000, +refN[1])), count: 0 });
+      continue;
+    }
+    for (const m of raw.matchAll(URL_RE)) {
+      const url = safeUrl(m[0]);
+      if (!url) continue;
+      consumed = true;
+      const host = new URL(url).hostname.replace(/^www\./, '');
+      if (/^(t|telegram)\.me$/i.test(host)) {
+        const c = classifyTg(url);
+        if (!c) continue;
+        if (c.name) handlesSeen.add(c.name.toLowerCase());
+        if (c.kind === 'post') { if (url !== sourceUrl) add({ type: 'task', text: 'Open the linked Telegram post', url }); }
+        else if (c.kind === 'bot') add({ type: 'bot', text: 'Start @' + c.name, url });
+        else if (c.kind === 'boost') add({ type: 'task', text: 'Boost @' + c.name, url });
+        else add({ type: 'join', text: c.name ? 'Join @' + c.name : 'Join the private channel or group', url });
+      } else {
+        const label = cleanLine(raw.replace(URL_RE, ' ')).replace(/[:\-]+$/, '').trim();
+        add({ type: 'task', text: (label.length >= 3 && label.length <= 140 ? label : 'Open ' + host).slice(0, 200), url });
+      }
+    }
+    const noUrl = raw.replace(URL_RE, ' ');
+    const contact = /\b(claim|contact|dm|message|text|reach out|send)\b/i.test(line);
+    for (const m of noUrl.matchAll(/(?<![\w@.\/])@([A-Za-z][A-Za-z0-9_]{4,31})\b/g)) {
+      const name = m[1];
+      if (handlesSeen.has(name.toLowerCase())) { consumed = true; continue; }
+      handlesSeen.add(name.toLowerCase());
+      consumed = true;
+      const url = 'https://t.me/' + name;
+      if (/bot$/i.test(name)) add({ type: 'bot', text: 'Start @' + name, url });
+      else if (contact) add({ type: 'task', text: 'Message @' + name, url });
+      else add({ type: 'join', text: 'Join @' + name, url });
+    }
+    if (consumed) continue;
+    if (/\b(refer|referral|referrals)\b/i.test(line) && line.length <= 200) { add({ type: 'referral', text: line, target: null }); continue; }
+    if (SKIP_LINE.test(line) && !VERBS.test(line)) continue;
+    if (VERBS.test(line) && line.length <= 220) { add({ type: 'task', text: line }); continue; }
+    if (COND.test(line) && line.length <= 220) add({ type: 'condition', text: line });
+  }
+  let title = '';
+  for (const raw of lines) {
+    const l = cleanLine(raw.replace(URL_RE, ' ')).replace(/[:\-!.]+$/, '').trim();
+    if (/\p{L}{3}/u.test(l)) { title = l.slice(0, 80); break; }
+  }
+  if (!title) title = opts.titleHint || 'Telegram giveaway';
+  return { title, deadline: parseDeadline(src, now), requirements: reqs };
+}
+function reqDone(r) { return r.target ? (r.count || 0) >= r.target : !!r.done; }
+function progressOf(reqs) {
+  reqs = reqs || [];
+  const total = reqs.length, done = reqs.filter(reqDone).length;
+  return { done, total, pct: total ? Math.round(done / total * 100) : 0 };
+}
+function cleanReq(r) {
+  if (!r || typeof r !== 'object') return null;
+  const text = String(r.text || '').trim().slice(0, 300);
+  if (!text) return null;
+  const o = { id: String(r.id || 'r' + Math.random().toString(36).slice(2, 10)).slice(0, 40), type: REQ_TYPES.includes(r.type) ? r.type : 'task', text, done: !!r.done };
+  const url = safeUrl(r.url);
+  if (url) o.url = url;
+  if (Number.isFinite(+r.target) && +r.target > 0) { o.target = Math.min(1000, Math.floor(+r.target)); o.count = Math.max(0, Math.min(o.target * 10, Math.floor(+r.count || 0))); }
+  return o;
+}
+function sanitizeImport(data) {
+  if (!data || typeof data !== 'object' || data.app !== 'earn-loop' || !Array.isArray(data.giveaways)) throw new Error('This file is not an Earn Loop export.');
+  const giveaways = [];
+  for (const g of data.giveaways.slice(0, 500)) {
+    if (!g || typeof g !== 'object') continue;
+    const title = String(g.title || '').trim().slice(0, 160);
+    if (!title) continue;
+    let deadline = null;
+    if (g.deadline) { const d = new Date(g.deadline); if (!isNaN(d)) deadline = d.toISOString(); }
+    giveaways.push({
+      title,
+      source_text: String(g.source_text || '').slice(0, 20000),
+      source_url: safeUrl(g.source_url),
+      outcome: ['pending', 'won', 'lost', 'ineligible'].includes(g.outcome) ? g.outcome : 'pending',
+      deadline,
+      requirements: (Array.isArray(g.requirements) ? g.requirements : []).slice(0, 60).map(cleanReq).filter(Boolean),
+      notes: String(g.notes || '').slice(0, 4000)
+    });
+  }
+  const theme = data.settings && ['light', 'dark', 'system'].includes(data.settings.theme) ? data.settings.theme : null;
+  return { giveaways, theme };
+}
+/*LOGIC-END*/
+
+/* ---------- helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (n, c = '') => `<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'id-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+const nowIso = () => new Date().toISOString();
+const pad = n => String(n).padStart(2, '0');
+const toLocalInput = d => { d = new Date(d); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const fmtDate = d => new Date(d).toLocaleString(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+function until(iso) {
+  const ms = new Date(iso) - Date.now(), abs = Math.abs(ms);
+  const m = Math.max(1, Math.round(abs / 6e4)), h = Math.round(abs / 36e5), d = Math.round(abs / 864e5);
+  const t = m < 60 ? m + 'm' : h < 48 ? h + 'h' : d + 'd';
+  return ms < 0 ? 'Ended ' + t + ' ago' : 'Ends in ' + t;
+}
+function ago(iso) {
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return 'Just now';
+  if (s < 3600) return Math.floor(s / 60) + 'm ago';
+  if (s < 86400) return Math.floor(s / 3600) + 'h ago';
+  return fmtDate(iso);
+}
+function dayLabel(iso) {
+  const d = new Date(iso), t = new Date();
+  const same = (a, b) => a.toDateString() === b.toDateString();
+  if (same(d, t)) return 'Today';
+  const y = new Date(t); y.setDate(t.getDate() - 1);
+  if (same(d, y)) return 'Yesterday';
+  return d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+}
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage unavailable */ } };
+const DEFAULT_SETTINGS = { theme: 'system', notify_in_app: true, notify_telegram: false, reminder_hours: 24 };
+
+/* ---------- state ---------- */
+const S = {
+  ready: false, user: null, settings: { ...DEFAULT_SETTINGS }, accounts: [], giveaways: [], activity: [],
+  caps: { login: false, bot: false, checked: false, error: '' }, route: { name: 'home', id: null },
+  gfilter: 'all', afilter: 'all', just: null, opened: {}
+};
+let queue = Promise.resolve();
+const enqueue = fn => (queue = queue.then(fn, fn));
+
+/* ---------- storage backends ---------- */
+const Local = {
+  key: 'earnloop.v3.data', d: null,
+  async init() {
+    let d = null;
+    try { d = JSON.parse(lsGet(this.key)); } catch { d = null; }
+    this.d = { settings: { ...DEFAULT_SETTINGS, ...(d && d.settings) }, accounts: (d && d.accounts) || [], giveaways: (d && d.giveaways) || [], activity: (d && d.activity) || [] };
+  },
+  save() {
+    try { localStorage.setItem(this.key, JSON.stringify(this.d)); } catch { throw new Error('Could not save on this device. Storage may be full or blocked.'); }
+  },
+  async load() { return JSON.parse(JSON.stringify(this.d)); },
+  async saveSettings(s) { this.d.settings = { ...this.d.settings, ...s }; this.save(); return this.d.settings; },
+  async addAccount(label) {
+    const a = { id: uid(), label, status: 'unverified', tg_sub: null, tg_user_id: null, name: null, username: null, picture_url: null, bot_access: false, bot_verified_at: null, verified_at: null, created_at: nowIso() };
+    this.d.accounts.push(a); this.save(); return a;
+  },
+  async renameAccount(id, label) { const a = this.d.accounts.find(x => x.id === id); if (a) a.label = label; this.save(); return a; },
+  async removeAccount(id) { this.d.accounts = this.d.accounts.filter(a => a.id !== id); this.d.giveaways.forEach(g => { if (g.account_id === id) g.account_id = null; }); this.save(); },
+  async addGiveaway(g) { const r = { id: uid(), created_at: nowIso(), updated_at: nowIso(), ...g }; this.d.giveaways.unshift(r); this.save(); return r; },
+  async addGiveaways(list) { const out = list.map(g => ({ id: uid(), created_at: nowIso(), updated_at: nowIso(), account_id: null, ...g })); this.d.giveaways.unshift(...out); this.save(); return out; },
+  async updateGiveaway(id, patch) { const g = this.d.giveaways.find(x => x.id === id); if (!g) throw new Error('Giveaway not found'); Object.assign(g, patch, { updated_at: nowIso() }); this.save(); return g; },
+  async removeGiveaway(id) { this.d.giveaways = this.d.giveaways.filter(g => g.id !== id); this.save(); },
+  async addActivity(a) { const r = { id: uid(), created_at: nowIso(), meta: {}, ...a }; this.d.activity.unshift(r); this.d.activity = this.d.activity.slice(0, 300); try { this.save(); } catch { /* ignore log failures */ } return r; },
+  async clearAll() { this.d = { settings: { ...DEFAULT_SETTINGS }, accounts: [], giveaways: [], activity: [] }; this.save(); },
+  async fn() { throw new Error('This needs the backend. See the README to connect Supabase.'); }
+};
+
+const Remote = {
+  sb: null,
+  async init() {
+    await new Promise((res, rej) => {
+      if (window.supabase) return res();
+      const s = document.createElement('script');
+      s.src = SUPABASE_CDN; s.onload = res; s.onerror = () => rej(new Error('Could not load the sync library. Check your connection and reload.'));
+      document.head.appendChild(s);
+    });
+    this.sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  },
+  uid() { return S.user && S.user.id; },
+  ck(r) { if (r.error) throw new Error(r.error.message || 'Request failed'); return r.data; },
+  async load() {
+    const [s, a, g, l] = await Promise.all([
+      this.sb.from('settings').select('*').maybeSingle(),
+      this.sb.from('tg_accounts').select('*').order('created_at', { ascending: true }),
+      this.sb.from('giveaways').select('*').order('created_at', { ascending: false }),
+      this.sb.from('activity').select('*').order('created_at', { ascending: false }).limit(300)
+    ]);
+    return { settings: { ...DEFAULT_SETTINGS, ...(this.ck(s) || {}) }, accounts: this.ck(a) || [], giveaways: this.ck(g) || [], activity: this.ck(l) || [] };
+  },
+  async saveSettings(s) {
+    const full = { owner_id: this.uid(), theme: S.settings.theme, notify_in_app: S.settings.notify_in_app, notify_telegram: S.settings.notify_telegram, reminder_hours: S.settings.reminder_hours, ...s };
+    this.ck(await this.sb.from('settings').upsert(full));
+    return full;
+  },
+  async addAccount(label) { return this.ck(await this.sb.from('tg_accounts').insert({ label }).select().single()); },
+  async renameAccount(id, label) { return this.ck(await this.sb.from('tg_accounts').update({ label }).eq('id', id).select().single()); },
+  async removeAccount(id) { this.ck(await this.sb.from('tg_accounts').delete().eq('id', id)); },
+  async addGiveaway(g) { return this.ck(await this.sb.from('giveaways').insert(g).select().single()); },
+  async addGiveaways(list) { return this.ck(await this.sb.from('giveaways').insert(list).select()); },
+  async updateGiveaway(id, patch) { return this.ck(await this.sb.from('giveaways').update(patch).eq('id', id).select().single()); },
+  async removeGiveaway(id) { this.ck(await this.sb.from('giveaways').delete().eq('id', id)); },
+  async addActivity(a) { return this.ck(await this.sb.from('activity').insert(a).select().single()); },
+  async clearAll() {
+    const u = this.uid();
+    for (const t of ['giveaways', 'activity', 'tg_accounts', 'settings']) this.ck(await this.sb.from(t).delete().eq('owner_id', u));
+  },
+  async fn(action, body = {}) {
+    const { data, error } = await this.sb.functions.invoke('tg', { body: { action, ...body } });
+    if (error) {
+      let msg = 'The server could not complete that request.';
+      try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch { if (error.message) msg = error.message; }
+      throw new Error(msg);
+    }
+    return data;
+  }
+};
+const DB = REMOTE ? Remote : Local;
+
+/* ---------- ui primitives ---------- */
+function toast(msg, kind = 'info') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind;
+  el.setAttribute('role', kind === 'error' ? 'alert' : 'status');
+  el.innerHTML = icon(kind === 'error' ? 'alert' : 'check', 'sm') + `<span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 320); }, kind === 'error' ? 5200 : 2600);
+}
+const sheets = [];
+function sheet(html, { label = 'Dialog', onClose } = {}) {
+  const wrap = document.createElement('div');
+  wrap.className = 'sheet-wrap';
+  wrap.innerHTML = `<div class="scrim" data-close></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}">${html}</div>`;
+  document.body.appendChild(wrap);
+  const prev = document.activeElement;
+  const api = {
+    el: wrap, box: wrap.querySelector('.sheet'),
+    set(h) { api.box.innerHTML = h; api.focus(); },
+    focus() { const f = api.box.querySelector('input,textarea,select,.btn:not(.secondary),button'); if (f) f.focus({ preventScroll: true }); },
+    close() {
+      if (api.closed) return; api.closed = true;
+      const i = sheets.indexOf(api); if (i >= 0) sheets.splice(i, 1);
+      wrap.classList.remove('in'); wrap.classList.add('out');
+      setTimeout(() => { wrap.remove(); if (prev && prev.focus && document.body.contains(prev)) prev.focus({ preventScroll: true }); if (onClose) onClose(); }, 280);
+    }
+  };
+  wrap.addEventListener('click', e => { if (e.target.closest('[data-close]')) api.close(); });
+  sheets.push(api);
+  requestAnimationFrame(() => { wrap.classList.add('in'); setTimeout(() => api.focus(), 120); });
+  return api;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sheets.length) sheets[sheets.length - 1].close(); });
+const sheetHead = (t, close = true) => `<div class="sheet-h"><h2>${esc(t)}</h2>${close ? `<button class="icon-btn" data-close aria-label="Close">${icon('x', 'sm')}</button>` : ''}</div>`;
+function confirmSheet({ title, body, confirm = 'Confirm', danger = false }) {
+  return new Promise(res => {
+    let result = false;
+    const sh = sheet(`${sheetHead(title)}<p class="muted" style="margin-bottom:20px">${esc(body)}</p><div class="btn-row"><button class="btn secondary" data-close>Cancel</button><button class="btn ${danger ? 'danger' : ''}" id="cf-ok">${esc(confirm)}</button></div>`, { label: title, onClose: () => res(result) });
+    sh.box.querySelector('#cf-ok').addEventListener('click', () => { result = true; sh.close(); });
+  });
+}
+
+/* ---------- data actions ---------- */
+function log(type, level, message) {
+  const entry = { type, level, message: String(message).slice(0, 480), created_at: nowIso(), id: uid(), meta: {} };
+  S.activity.unshift(entry);
+  enqueue(() => DB.addActivity({ type, level, message: entry.message }).catch(() => {}));
+}
+function fail(e, what) {
+  const msg = (e && e.message) || 'Something went wrong';
+  toast(msg, 'error');
+  log('error', 'error', (what ? what + ': ' : '') + msg);
+}
+async function refresh() {
+  const d = await DB.load();
+  S.settings = d.settings; S.accounts = d.accounts; S.giveaways = d.giveaways; S.activity = d.activity;
+  applyTheme(S.settings.theme);
+}
+function patchGiveaway(id, patch, after) {
+  const g = S.giveaways.find(x => x.id === id);
+  if (!g) return;
+  Object.assign(g, patch);
+  render(false);
+  enqueue(async () => {
+    try { const r = await DB.updateGiveaway(id, patch); Object.assign(g, { updated_at: r.updated_at }); if (after) after(); }
+    catch (e) { fail(e, 'Could not save changes'); await refresh().catch(() => {}); render(false); }
+  });
+}
+async function startTelegram({ label, account_id, bot_access }) {
+  const redirect_uri = location.origin + location.pathname.replace(/index\.html$/, '');
+  const r = await DB.fn('auth-start', { redirect_uri, label: label || null, account_id: account_id || null, bot_access: !!bot_access });
+  location.assign(r.url);
+}
+async function handleTelegramReturn() {
+  const p = new URLSearchParams(location.search);
+  if (!p.has('state') && !p.has('error')) return;
+  const code = p.get('code'), state = p.get('state'), err = p.get('error');
+  history.replaceState(null, '', location.pathname + location.hash);
+  if (err) { toast('Telegram login was cancelled', 'error'); log('account_error', 'warn', 'Telegram login was cancelled or denied'); return; }
+  if (!code || !state) return;
+  location.hash = '#/accounts';
+  try {
+    const r = await DB.fn('auth-callback', { code, state });
+    await refresh();
+    toast(r.created ? 'Account verified and added' : 'Account verified');
+  } catch (e) { toast(e.message, 'error'); await refresh().catch(() => {}); }
+}
+
+/* ---------- theme ---------- */
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  lsSet('earnloop.theme', t);
+  const color = t === 'dark' ? '#000000' : t === 'light' ? '#ffffff' : null;
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => { if (color) m.content = color; else m.content = m.media.includes('dark') ? '#000000' : '#ffffff'; });
+}
+
+/* ---------- pages ---------- */
+const bar = p => `<div class="bar"><i style="width:${p}%"></i></div>`;
+const kindIcon = { join: 'send', bot: 'bot', referral: 'users', task: 'list', condition: 'info' };
+const kindLabel = { join: 'Join', bot: 'Start bot', referral: 'Referral', task: 'Task', condition: 'Eligibility' };
+const outcomeLabel = { pending: 'Pending', won: 'Won', lost: 'Lost', ineligible: 'Ineligible' };
+let rise = 0;
+const R = (c = '') => `class="rise ${c}"`;
+
+function emptyState(ic, title, text, cta) {
+  return `<div class="empty rise"><div class="big">${icon(ic, 'lg')}</div><h3>${esc(title)}</h3><p>${esc(text)}</p>${cta || ''}</div>`;
+}
+function pageHome() {
+  rise = 0;
+  const gs = S.giveaways, acc = S.accounts, ver = acc.filter(a => a.status === 'verified').length;
+  const reqs = gs.flatMap(g => g.requirements || []);
+  const doneN = reqs.filter(reqDone).length;
+  const pend = gs.filter(g => g.outcome === 'pending').flatMap(g => g.requirements || []).filter(r => !reqDone(r)).length;
+  const results = gs.filter(g => g.outcome !== 'pending'), won = results.filter(g => g.outcome === 'won').length;
+  const windowMs = S.settings.reminder_hours * 36e5;
+  const soon = gs.filter(g => g.outcome === 'pending' && g.deadline && new Date(g.deadline) - Date.now() > 0 && new Date(g.deadline) - Date.now() <= windowMs).sort((a, b) => new Date(a.deadline) - new Date(b.deadline));
+  const tiles = [['Accounts', ver, acc.length > ver ? acc.length + ' added' : 'verified'], ['Giveaways', gs.length, gs.filter(g => g.outcome === 'pending').length + ' active'], ['Completed', doneN, 'of ' + reqs.length + ' steps'], ['Pending', pend, 'steps left'], ['Results', results.length, won + ' won']];
+  let h = `<div ${R('page-head')}><div><h1 class="large-title">Earn Loop</h1><p class="sub">Your Telegram giveaways, in one place.</p></div></div>`;
+  if (!REMOTE) h += `<div ${R('card note')} style="margin-bottom:16px">${icon('info', 'sm')}<span>Preview mode. Your data stays in this browser. Connect Supabase to sync across devices and turn on Telegram verification.</span></div>`;
+  if (!gs.length && !acc.length) {
+    h += `<div ${R('card stack')}><h3 style="font-size:20px">Get started</h3><p class="muted">Add a giveaway by pasting its instructions. Earn Loop turns them into a checklist you can work through.</p><div class="btn-row"><button class="btn" data-act="add-giveaway">${icon('plus', 'sm')}Add giveaway</button><button class="btn secondary" data-act="add-account">Add account</button></div></div>`;
+  }
+  h += `<div class="tiles">` + tiles.map(t => `<div ${R()}><div class="tile"><div class="n" data-count="${t[1]}">${t[1]}</div><div class="l">${t[0]}</div><div class="s">${esc(t[2])}</div></div></div>`).join('') + `</div>`;
+  if (soon.length && S.settings.notify_in_app) {
+    h += `<div class="section-title">Ending soon</div><div ${R('group')}>` + soon.slice(0, 4).map(g => `<button class="row" data-act="open-giveaway" data-id="${esc(g.id)}"><span class="lead">${icon('clock', 'sm')}</span><span class="grow"><div class="t trunc">${esc(g.title)}</div><div class="d" data-countdown="${esc(g.deadline)}">${until(g.deadline)}</div></span>${icon('chev', 'sm faint')}</button>`).join('') + `</div>`;
+  }
+  const recent = S.activity.slice(0, 5);
+  if (recent.length) {
+    h += `<div class="section-title">Recent activity</div><div ${R('group')}>` + recent.map(actRow).join('') + `</div><div ${R()} style="margin-top:10px"><button class="btn sm secondary" data-act="go" data-to="activity">See all</button></div>`;
+  }
+  return h;
+}
+const actIcon = a => a.level !== 'info' ? 'alert' : a.type.startsWith('account') ? 'users' : a.type.startsWith('giveaway') ? 'gift' : a.type === 'checklist' ? 'list' : a.type === 'outcome' ? 'trophy' : a.type.startsWith('reminder') ? 'bell' : a.type.startsWith('data') ? 'download' : 'activity';
+const actRow = a => `<div class="act-i ${a.level}"><span class="lead">${icon(actIcon(a), 'sm')}</span><div class="grow"><div class="m">${esc(a.message)}</div><div class="w">${esc(ago(a.created_at))}</div></div></div>`;
+
+function acctCard(a) {
+  const v = a.status === 'verified';
+  const initial = (a.label || a.name || '?').trim().slice(0, 1).toUpperCase();
+  const sub = [a.name, a.username ? '@' + a.username : null].filter(Boolean).join(' · ');
+  const canTg = S.caps.login;
+  return `<article ${R()}><div class="card acct">
+    <div class="acct-top"><div class="avatar">${a.picture_url ? `<img src="${esc(a.picture_url)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : esc(initial)}</div>
+    <div class="grow"><h3 class="trunc">${esc(a.label)}</h3><p class="muted small trunc">${sub ? esc(sub) : 'No Telegram profile linked'}</p></div>
+    ${v ? `<span class="pill solid">${icon('badge', 'sm')}Verified</span>` : `<span class="pill line">Not verified</span>`}</div>
+    <p class="small muted">${v ? `Verified by Telegram on ${esc(new Date(a.verified_at).toLocaleDateString())}.${a.bot_access ? (a.bot_verified_at ? ' Reminders are on.' : ' Reminders allowed. Send a test message in Settings.') : ' Reminders are off.'}` : 'Saved as a label only. Nothing has been checked with Telegram.'}</p>
+    <div class="btn-row"><button class="btn sm secondary" data-act="verify-account" data-id="${esc(a.id)}" ${canTg ? '' : 'disabled'}>${icon('refresh', 'sm')}${v ? 'Reconnect' : 'Verify with Telegram'}</button><button class="btn sm secondary" data-act="edit-account" data-id="${esc(a.id)}">${icon('pencil', 'sm')}Label</button><button class="btn sm danger" data-act="disconnect-account" data-id="${esc(a.id)}">${icon('unlink', 'sm')}Disconnect</button></div>
+  </div></article>`;
+}
+function pageAccounts() {
+  rise = 0;
+  let h = `<div ${R('page-head')}><div><h1 class="large-title">Accounts</h1><p class="sub">${S.accounts.length ? S.accounts.length + (S.accounts.length === 1 ? ' account' : ' accounts') : 'Your Telegram accounts'}</p></div></div>`;
+  if (!S.caps.login) h += `<div ${R('card note')} style="margin-bottom:16px">${icon('info', 'sm')}<span>${REMOTE ? (S.caps.error ? esc(S.caps.error) : 'Telegram login is not configured on the server yet. Follow the Telegram steps in the README.') : 'Verification with Telegram needs the backend. In preview mode you can still add accounts as labels.'}</span></div>`;
+  h += S.accounts.length ? `<div class="stack">${S.accounts.map(acctCard).join('')}</div>` : emptyState('users', 'No accounts yet', 'Verify a Telegram account with Telegram’s official login, or add a label to organise giveaways.', `<button class="btn" data-act="add-account">${icon('plus', 'sm')}Add account</button>`);
+  return h;
+}
+function giveawayCard(g) {
+  const p = progressOf(g.requirements), acc = S.accounts.find(a => a.id === g.account_id);
+  return `<article ${R()}><button class="gcard" data-act="open-giveaway" data-id="${esc(g.id)}"><h3 class="trunc">${esc(g.title)}</h3>
+    <div class="meta">${g.outcome !== 'pending' ? `<span class="pill solid">${outcomeLabel[g.outcome]}</span>` : ''}${g.deadline ? `<span data-countdown="${esc(g.deadline)}">${until(g.deadline)}</span>` : '<span>No deadline</span>'}${acc ? `<span>· ${esc(acc.label)}</span>` : ''}</div>
+    <div class="foot">${bar(p.pct)}<span>${p.done}/${p.total}</span></div></button></article>`;
+}
+function pageGiveaways() {
+  rise = 0;
+  const f = S.gfilter;
+  let list = S.giveaways.slice();
+  list = f === 'pending' ? list.filter(g => g.outcome === 'pending') : f === 'results' ? list.filter(g => g.outcome !== 'pending') : list;
+  list.sort((a, b) => (a.outcome === 'pending' ? 0 : 1) - (b.outcome === 'pending' ? 0 : 1) || (a.deadline ? new Date(a.deadline) : 8e15) - (b.deadline ? new Date(b.deadline) : 8e15));
+  const idx = ['all', 'pending', 'results'].indexOf(f);
+  let h = `<div ${R('page-head')}><div><h1 class="large-title">Giveaways</h1><p class="sub">${S.giveaways.length} tracked</p></div></div>`;
+  if (S.giveaways.length) h += `<div ${R('seg')} role="radiogroup" aria-label="Filter" style="--n:3;--i:${idx};margin-bottom:18px">${[['all', 'All'], ['pending', 'Pending'], ['results', 'Results']].map(([k, l]) => `<button role="radio" aria-checked="${f === k}" data-act="gfilter" data-v="${k}">${l}</button>`).join('')}</div>`;
+  h += list.length ? `<div class="stack">${list.map(giveawayCard).join('')}</div>` : emptyState('gift', S.giveaways.length ? 'Nothing here' : 'No giveaways yet', S.giveaways.length ? 'No giveaways match this filter.' : 'Paste a giveaway post and Earn Loop will pull out the steps for you.', S.giveaways.length ? '' : `<button class="btn" data-act="add-giveaway">${icon('plus', 'sm')}Add giveaway</button>`);
+  return h;
+}
+function reqRow(g, r) {
+  const done = reqDone(r);
+  const check = `<span class="chk"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span>`;
+  const main = r.target
+    ? `<div class="txt"><div class="tt">${esc(r.text)}</div><div class="kind">${icon(kindIcon[r.type], 'sm')}${kindLabel[r.type]}</div><div class="stepper"><button data-act="req-step" data-g="${esc(g.id)}" data-r="${esc(r.id)}" data-d="-1" aria-label="Decrease count">${icon('minus', 'sm')}</button><b>${r.count || 0} / ${r.target}</b><button data-act="req-step" data-g="${esc(g.id)}" data-r="${esc(r.id)}" data-d="1" aria-label="Increase count">${icon('plus', 'sm')}</button></div></div>`
+    : `<div class="txt"><div class="tt">${esc(r.text)}</div><div class="kind">${icon(kindIcon[r.type], 'sm')}${kindLabel[r.type]}${r.type === 'condition' ? ' · I meet this' : ''}</div></div>`;
+  const lead = r.target
+    ? `<span class="chk" style="${done ? 'background:var(--accent);border-color:var(--accent)' : ''}"><svg viewBox="0 0 24 24" style="opacity:${done ? 1 : 0}"><path d="M20 6 9 17l-5-5"/></svg></span>`
+    : '';
+  const toggle = r.target
+    ? `<div class="req ${S.just === r.id ? 'just' : ''}" data-done="${done}">${lead}${main}<div class="acts">${r.url ? `<button class="icon-btn" data-act="open-link" data-url="${esc(r.url)}" aria-label="Open link">${icon('ext', 'sm')}</button>` : ''}<button class="icon-btn" data-act="remove-req" data-g="${esc(g.id)}" data-r="${esc(r.id)}" aria-label="Remove step">${icon('x', 'sm')}</button></div></div>`
+    : `<div class="req ${S.just === r.id ? 'just' : ''}" data-done="${done}"><button class="grow" style="display:flex;gap:14px;align-items:flex-start;text-align:left" role="checkbox" aria-checked="${done}" data-act="toggle-req" data-g="${esc(g.id)}" data-r="${esc(r.id)}">${check}${main}</button><div class="acts">${r.url ? `<button class="icon-btn" data-act="open-link" data-url="${esc(r.url)}" aria-label="Open link">${icon('ext', 'sm')}</button>` : ''}<button class="icon-btn" data-act="remove-req" data-g="${esc(g.id)}" data-r="${esc(r.id)}" aria-label="Remove step">${icon('x', 'sm')}</button></div></div>`;
+  return toggle;
+}
+function pageGiveaway(id) {
+  rise = 0;
+  const g = S.giveaways.find(x => x.id === id);
+  if (!g) return `<div class="topbar"><button class="icon-btn glass" data-act="go" data-to="giveaways" aria-label="Back">${icon('back')}</button></div>` + emptyState('gift', 'Giveaway not found', 'It may have been deleted.', `<button class="btn" data-act="go" data-to="giveaways">Back to giveaways</button>`);
+  const p = progressOf(g.requirements), acc = S.accounts.find(a => a.id === g.account_id);
+  const links = (g.requirements || []).filter(r => r.url);
+  const opened = S.opened[g.id] || [];
+  const nextIdx = links.findIndex(r => !opened.includes(r.id));
+  const off = Math.round(327 * (1 - p.pct / 100));
+  const oi = ['pending', 'won', 'lost', 'ineligible'].indexOf(g.outcome);
+  return `<div ${R('topbar')}><button class="icon-btn glass" data-act="go" data-to="giveaways" aria-label="Back to giveaways">${icon('back')}</button><span class="grow"></span><button class="icon-btn glass" data-act="edit-giveaway" data-id="${esc(g.id)}" aria-label="Edit giveaway">${icon('pencil', 'sm')}</button><button class="icon-btn glass" data-act="delete-giveaway" data-id="${esc(g.id)}" aria-label="Delete giveaway">${icon('trash', 'sm')}</button></div>
+  <div ${R()}><h1 class="large-title" style="font-size:30px">${esc(g.title)}</h1>
+  <p class="sub">${g.deadline ? `<span data-countdown="${esc(g.deadline)}">${until(g.deadline)}</span> · ${esc(fmtDate(g.deadline))}` : 'No deadline set'}${acc ? ' · ' + esc(acc.label) : ''}</p></div>
+  <div ${R('hero')}><div class="ringbox"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" style="stroke-dashoffset:${off}"/></svg><b>${p.pct}%</b></div><div><div style="font-size:20px;font-weight:600">${p.done} of ${p.total} steps</div><p class="muted small" style="margin-top:4px">Ticks are your own record. Telegram does not tell apps whether you finished a step.</p></div></div>
+  <div ${R('seg')} role="radiogroup" aria-label="Result" style="--n:4;--i:${oi};margin-bottom:6px">${['pending', 'won', 'lost', 'ineligible'].map(k => `<button role="radio" aria-checked="${g.outcome === k}" data-act="set-outcome" data-g="${esc(g.id)}" data-v="${k}">${outcomeLabel[k]}</button>`).join('')}</div>
+  ${g.outcome === 'pending' && g.deadline && new Date(g.deadline) < Date.now() ? `<p ${R('small muted')} style="margin:8px 4px 0">This giveaway has ended. Record the result when you know it.</p>` : ''}
+  <div class="section-title">Checklist</div>
+  <div ${R('group')}>${(g.requirements || []).length ? g.requirements.map(r => reqRow(g, r)).join('') : `<div class="req"><span class="muted">No steps yet. Add one below.</span></div>`}</div>
+  <form ${R('inline')} style="margin-top:12px" data-form="add-req" data-g="${esc(g.id)}"><input type="text" name="t" maxlength="200" placeholder="Add a step" aria-label="New step" autocomplete="off"><button class="btn sm" type="submit" style="height:48px">Add</button></form>
+  ${links.length ? `<div class="section-title">Links</div><div ${R('card stack')}><p class="small muted">Earn Loop opens each link in a new tab, one at a time, only when you tap. Opening a link does not complete the step.</p><div class="chips">${links.map(r => `<button class="chip" data-act="open-link" data-url="${esc(r.url)}" data-g="${esc(g.id)}" data-r="${esc(r.id)}">${icon(kindIcon[r.type], 'sm')}<span class="grow trunc" style="text-align:left;${opened.includes(r.id) ? 'color:var(--text3)' : ''}">${esc(r.text)}</span>${icon('ext', 'sm faint')}</button>`).join('')}</div>
+  <button class="btn" data-act="open-next" data-g="${esc(g.id)}" ${nextIdx < 0 ? 'disabled' : ''}>${icon('ext', 'sm')}${nextIdx < 0 ? 'All links opened' : `Open next link (${nextIdx + 1} of ${links.length})`}</button></div>` : ''}
+  <div class="section-title">Notes</div>
+  <div ${R()}><textarea data-notes="${esc(g.id)}" maxlength="4000" placeholder="Anything worth remembering" aria-label="Notes">${esc(g.notes || '')}</textarea></div>
+  ${g.source_text ? `<div class="section-title">Source</div><details ${R('card')}><summary>Original instructions${icon('chev', 'sm')}</summary>${g.source_url ? `<p class="small" style="margin-top:10px"><a href="${esc(g.source_url)}" target="_blank" rel="noopener noreferrer" style="text-decoration:underline">${esc(g.source_url)}</a></p>` : ''}<div class="pre">${esc(g.source_text)}</div></details>` : ''}
+  <div class="section-title">What Earn Loop does not do</div>
+  <div ${R('card stack')}><div class="note">${icon('ban', 'sm')}<span>It will not join channels, follow accounts or create referrals for you. Telegram gives websites no permission to do that, and doing it by script would break giveaway rules.</span></div><div class="note">${icon('ban', 'sm')}<span>It cannot confirm that you completed a step. Use the checklist as your own record, and open each link yourself.</span></div></div>`;
+}
+function pageActivity() {
+  rise = 0;
+  const f = S.afilter;
+  const list = f === 'alerts' ? S.activity.filter(a => a.level !== 'info') : S.activity;
+  let h = `<div ${R('page-head')}><div><h1 class="large-title">Activity</h1><p class="sub">Everything that happened, newest first.</p></div></div>`;
+  if (S.activity.length) h += `<div ${R('seg')} role="radiogroup" aria-label="Filter" style="--n:2;--i:${f === 'alerts' ? 1 : 0};margin-bottom:6px">${[['all', 'All'], ['alerts', 'Warnings and errors']].map(([k, l]) => `<button role="radio" aria-checked="${f === k}" data-act="afilter" data-v="${k}">${l}</button>`).join('')}</div>`;
+  if (!list.length) return h + emptyState('activity', 'Nothing yet', f === 'alerts' ? 'No warnings or errors. That is a good sign.' : 'Changes to your accounts and giveaways will show up here.');
+  let day = '';
+  for (const a of list) {
+    const d = dayLabel(a.created_at);
+    if (d !== day) { if (day) h += '</div>'; day = d; h += `<div class="act-day">${esc(d)}</div><div ${R('group')}>`; }
+    h += actRow(a);
+  }
+  return h + '</div>';
+}
+const sw = (key, on, label, disabled) => `<button class="switch" role="switch" aria-checked="${on}" aria-label="${esc(label)}" data-act="toggle-setting" data-k="${key}" ${disabled ? 'disabled' : ''}></button>`;
+function pageSettings() {
+  rise = 0;
+  const s = S.settings, th = ['light', 'dark', 'system'].indexOf(s.theme);
+  const hasBotAcc = S.accounts.some(a => a.status === 'verified' && a.bot_access);
+  const hasTested = S.accounts.some(a => a.bot_verified_at);
+  const bn = lsGet('earnloop.bn') === '1' && 'Notification' in window && Notification.permission === 'granted';
+  const pct = (s.reminder_hours - 1) / 167 * 100;
+  return `<div ${R('page-head')}><div><h1 class="large-title">Settings</h1></div></div>
+  <div class="section-title" style="margin-top:0">Appearance</div>
+  <div ${R('seg')} role="radiogroup" aria-label="Appearance" style="--n:3;--i:${th}">${[['light', 'sun', 'Light'], ['dark', 'moon', 'Dark'], ['system', 'monitor', 'System']].map(([k, i, l]) => `<button role="radio" aria-checked="${s.theme === k}" data-act="theme" data-v="${k}">${icon(i, 'sm')}${l}</button>`).join('')}</div>
+  <div class="section-title">Notifications</div>
+  <div ${R('group')}>
+    <div class="row"><span class="lead">${icon('bell', 'sm')}</span><span class="grow"><div class="t">In-app reminders</div><div class="d">Show giveaways that are about to end on Home.</div></span>${sw('notify_in_app', s.notify_in_app, 'In-app reminders')}</div>
+    <div class="row"><span class="lead">${icon('monitor', 'sm')}</span><span class="grow"><div class="t">Browser notifications</div><div class="d">Only while Earn Loop is open on this device.</div></span>${sw('browser', bn, 'Browser notifications', !('Notification' in window))}</div>
+    <div class="row"><span class="lead">${icon('send', 'sm')}</span><span class="grow"><div class="t">Telegram reminders</div><div class="d">${S.caps.bot ? (hasTested ? 'Sent by the server before a deadline.' : 'Send a test message first.') : REMOTE ? 'The bot is not configured on the server.' : 'Needs the backend.'}</div></span>${sw('notify_telegram', s.notify_telegram, 'Telegram reminders', !S.caps.bot || !hasTested)}</div>
+    <button class="row" data-act="test-telegram" ${hasBotAcc && S.caps.bot ? '' : 'disabled style="opacity:.45"'}><span class="lead">${icon('bell', 'sm')}</span><span class="grow"><div class="t">Send a test message</div><div class="d">${hasBotAcc ? 'Check that Telegram reminders reach you.' : 'Verify an account and allow reminders first.'}</div></span>${icon('chev', 'sm faint')}</button>
+    <div class="row" style="flex-direction:column;align-items:stretch;gap:2px"><div style="display:flex;justify-content:space-between"><span class="t">Remind me before a deadline</span><span class="muted" id="rh-val">${s.reminder_hours} ${s.reminder_hours === 1 ? 'hour' : 'hours'}</span></div><input type="range" id="rh" min="1" max="168" value="${s.reminder_hours}" style="--p:${pct}%" aria-label="Reminder lead time in hours"></div>
+  </div>
+  <div class="section-title">Data</div>
+  <div ${R('group')}>
+    <button class="row" data-act="export"><span class="lead">${icon('download', 'sm')}</span><span class="grow"><div class="t">Export data</div><div class="d">Download a JSON copy of your giveaways.</div></span>${icon('chev', 'sm faint')}</button>
+    <button class="row" data-act="import"><span class="lead">${icon('upload', 'sm')}</span><span class="grow"><div class="t">Import data</div><div class="d">Add giveaways from an Earn Loop export.</div></span>${icon('chev', 'sm faint')}</button>
+    <button class="row danger" data-act="clear"><span class="lead">${icon('trash', 'sm')}</span><span class="grow"><div class="t">Clear all data</div></span></button>
+  </div>
+  <div class="section-title">Privacy and status</div>
+  <div ${R('group')}>
+    <button class="row" data-act="go" data-to="settings/privacy"><span class="lead">${icon('shield', 'sm')}</span><span class="grow"><div class="t">Privacy</div><div class="d">What is stored and what is never asked.</div></span>${icon('chev', 'sm faint')}</button>
+    <div class="row"><span class="lead">${icon('lock', 'sm')}</span><span class="grow"><div class="t">Storage</div></span><span class="end">${REMOTE ? 'Your Supabase project' : 'This browser only'}</span></div>
+    <div class="row"><span class="lead">${icon('badge', 'sm')}</span><span class="grow"><div class="t">Telegram login</div></span><span class="end">${S.caps.login ? 'Ready' : 'Not configured'}</span></div>
+  </div>
+  ${REMOTE ? `<div class="section-title">Account</div><div ${R('group')}><div class="row"><span class="lead">${icon('user', 'sm')}</span><span class="grow"><div class="t trunc">${esc(S.user ? S.user.email : '')}</div></span></div><button class="row" data-act="signout"><span class="lead">${icon('logout', 'sm')}</span><span class="grow"><div class="t">Sign out</div></span></button></div>` : ''}
+  <div class="section-title">About</div>
+  <div ${R('group')}><div class="row"><span class="lead">${icon('loop', 'sm')}</span><span class="grow"><div class="t">Earn Loop</div><div class="d">A giveaway companion. Not affiliated with Telegram.</div></span><span class="end">v${VERSION}</span></div></div>`;
+}
+function pagePrivacy() {
+  rise = 0;
+  const item = (t, b) => `<div ${R('card stack')}><h3 style="font-size:17px">${t}</h3><p class="muted" style="font-size:15px">${b}</p></div>`;
+  return `<div ${R('topbar')}><button class="icon-btn glass" data-act="go" data-to="settings" aria-label="Back to settings">${icon('back')}</button></div><div ${R('page-head')}><h1 class="large-title">Privacy</h1></div><div class="stack">
+  ${item('What is stored', REMOTE ? 'Your giveaways, notes, account labels and activity are stored in your own Supabase project. Row level security means only you can read them. Nothing is sold or shared.' : 'In preview mode everything is stored in this browser on this device. Clearing site data removes it.')}
+  ${item('What Telegram shares', 'When you verify an account, Telegram’s official login gives Earn Loop your Telegram ID, display name, username and profile photo link. Earn Loop does not ask for your phone number.')}
+  ${item('What is never asked', 'Earn Loop never asks for your Telegram password, login codes or session strings. Telegram’s own login page handles authentication, and the app never sees your credentials.')}
+  ${item('Reminders', 'If you allow reminders, the bot can message you on Telegram. It only sends messages you can turn off in Settings, and nothing to anyone else.')}
+  ${item('Your control', 'Export your data any time. Clear all data removes giveaways, accounts and activity. Disconnecting an account removes it from Earn Loop and does not touch your Telegram account.')}
+  </div>`;
+}
+function pageAuth(mode = 'in', error = '') {
+  return `<div class="auth rise" style="animation:rise .6s both"><div class="logo">${icon('loop')}</div><h1 class="large-title">${mode === 'in' ? 'Sign in' : 'Create account'}</h1><p class="muted" style="margin-bottom:8px">Your giveaways sync to your own private workspace.</p>
+  <form class="stack" data-form="auth" data-mode="${mode}"><label class="field"><span>Email</span><input type="email" name="email" required autocomplete="email" inputmode="email"></label><label class="field"><span>Password</span><input type="password" name="pw" required minlength="8" autocomplete="${mode === 'in' ? 'current-password' : 'new-password'}"></label>
+  <div class="err" role="alert">${esc(error)}</div><button class="btn block" type="submit">${mode === 'in' ? 'Sign in' : 'Create account'}</button></form>
+  <button class="btn secondary block" data-act="auth-switch" data-m="${mode === 'in' ? 'up' : 'in'}">${mode === 'in' ? 'Create an account' : 'I already have an account'}</button></div>`;
+}
+const skeleton = () => `<div class="stack"><div class="sk" style="height:44px;width:60%"></div><div class="tiles"><div class="sk" style="height:130px"></div><div class="sk" style="height:130px"></div><div class="sk" style="height:130px"></div><div class="sk" style="height:130px"></div></div></div>`;
+
+/* ---------- render ---------- */
+const NAV = ['home', 'accounts', 'giveaways', 'activity', 'settings'];
+function parseRoute() {
+  const [a, b] = location.hash.replace(/^#\/?/, '').split('/');
+  const name = NAV.includes(a) ? a : 'home';
+  return { name, id: b || null };
+}
+function render(animate = false) {
+  if (!S.ready) return;
+  document.body.classList.remove('auth-mode');
+  const r = S.route, main = $('#main');
+  let h, detail = false;
+  if (r.name === 'giveaways' && r.id) { h = pageGiveaway(r.id); detail = true; }
+  else if (r.name === 'settings' && r.id === 'privacy') { h = pagePrivacy(); detail = true; }
+  else h = { home: pageHome, accounts: pageAccounts, giveaways: pageGiveaways, activity: pageActivity, settings: pageSettings }[r.name]();
+  main.className = (animate ? 'animate ' : '') + (detail ? 'detail' : '');
+  main.innerHTML = h;
+  main.querySelectorAll('.rise').forEach((el, i) => el.style.setProperty('--d', Math.min(i, 12)));
+  const nav = $('#nav');
+  nav.style.setProperty('--i', NAV.indexOf(r.name));
+  nav.querySelectorAll('a').forEach(a => { if (a.dataset.nav === r.name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const fab = $('#fab');
+  const fabMap = { home: ['plus', 'Quick actions'], accounts: ['plus', 'Add account'], giveaways: ['plus', 'Add giveaway'] };
+  if (fabMap[r.name] && !detail) { fab.hidden = false; fab.innerHTML = icon(fabMap[r.name][0]); fab.setAttribute('aria-label', fabMap[r.name][1]); } else fab.hidden = true;
+  S.just = null;
+  if (animate) main.querySelectorAll('[data-count]').forEach(el => countUp(el, +el.dataset.count));
+}
+function countUp(el, to) {
+  if (!to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t0 = performance.now();
+  const step = t => { const k = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e); if (k < 1) requestAnimationFrame(step); };
+  el.textContent = '0'; requestAnimationFrame(step);
+}
+function renderAuth(mode, error) {
+  S.ready = false;
+  document.body.classList.add('auth-mode');
+  $('#main').className = '';
+  $('#main').innerHTML = pageAuth(mode, error);
+}
+
+/* ---------- sheets: flows ---------- */
+function acctOptions(sel) { return `<option value="">No account</option>` + S.accounts.map(a => `<option value="${esc(a.id)}" ${a.id === sel ? 'selected' : ''}>${esc(a.label)}</option>`).join(''); }
+function openAddGiveaway() {
+  const sh = sheet('', { label: 'New giveaway' });
+  let draft = null;
+  const stepOne = (err = '') => {
+    sh.set(`${sheetHead('New giveaway')}<div class="stack">
+      <label class="field"><span>Public Telegram link <em>optional</em></span><div class="inline"><input type="url" id="g-url" placeholder="https://t.me/channel/123" autocomplete="off" inputmode="url"><button class="btn sm secondary" id="g-read" style="height:48px" type="button">Read post</button></div></label>
+      <label class="field"><span>Giveaway instructions</span><textarea id="g-text" rows="7" maxlength="20000" placeholder="Paste the giveaway post here"></textarea></label>
+      <div class="err" id="g-err" role="alert">${esc(err)}</div>
+      <button class="btn block" id="g-go">${icon('list', 'sm')}Extract requirements</button>
+      <p class="small muted">Earn Loop reads public channel posts through Telegram’s own embed. Private posts, media-only posts and groups cannot be read. Paste the text instead.</p></div>`);
+    const url = sh.box.querySelector('#g-url'), txt = sh.box.querySelector('#g-text'), errEl = sh.box.querySelector('#g-err');
+    const readPost = async () => {
+      const u = url.value.trim();
+      if (!safeUrl(u)) { errEl.textContent = 'Enter a link like https://t.me/channel/123'; return false; }
+      const b = sh.box.querySelector('#g-read'); b.disabled = true; b.innerHTML = icon('refresh', 'sm spin');
+      try { const r = await DB.fn('fetch-post', { url: u }); txt.value = r.text; draft = { titleHint: r.title }; errEl.textContent = ''; return true; }
+      catch (e) { errEl.textContent = e.message; return false; }
+      finally { b.disabled = false; b.textContent = 'Read post'; }
+    };
+    sh.box.querySelector('#g-read').addEventListener('click', readPost);
+    sh.box.querySelector('#g-go').addEventListener('click', async () => {
+      if (!txt.value.trim() && url.value.trim()) { if (!(await readPost())) return; }
+      if (!txt.value.trim()) { errEl.textContent = 'Paste the giveaway instructions first.'; return; }
+      const res = extractGiveaway(txt.value, { sourceUrl: url.value.trim(), titleHint: draft && draft.titleHint });
+      stepTwo({ ...res, source_text: txt.value.trim(), source_url: safeUrl(url.value) });
+    });
+  };
+  const stepTwo = d => {
+    const draw = () => {
+      sh.set(`${sheetHead('Review')}<div class="stack">
+        <label class="field"><span>Title</span><input type="text" id="r-title" maxlength="160" value="${esc(d.title)}"></label>
+        <label class="field"><span>Deadline <em>${d.deadline ? 'detected, check it' : 'none found'}</em></span><input type="datetime-local" id="r-dl" value="${d.deadline ? toLocalInput(d.deadline) : ''}"></label>
+        ${S.accounts.length ? `<label class="field"><span>Account</span><select id="r-acc">${acctOptions('')}</select></label>` : ''}
+        <div class="field"><span>${d.requirements.length} ${d.requirements.length === 1 ? 'requirement' : 'requirements'} found</span>${d.requirements.length ? `<div class="chips">${d.requirements.map(r => `<div class="chip">${icon(kindIcon[r.type], 'sm')}<span class="grow">${esc(r.text)}</span><button class="icon-btn x" data-rm="${esc(r.id)}" aria-label="Remove">${icon('x', 'sm')}</button></div>`).join('')}</div>` : `<p class="muted small" style="padding-left:4px">Nothing was detected. You can add steps by hand after saving.</p>`}</div>
+        <div class="err" id="r-err" role="alert"></div>
+        <div class="btn-row"><button class="btn secondary" id="r-back">Back</button><button class="btn" id="r-save">Save giveaway</button></div></div>`);
+      sh.box.querySelector('#r-back').addEventListener('click', () => stepOne());
+      sh.box.querySelectorAll('[data-rm]').forEach(b => b.addEventListener('click', () => { d.title = sh.box.querySelector('#r-title').value; const v = sh.box.querySelector('#r-dl').value; d.deadline = v ? new Date(v) : null; d.requirements = d.requirements.filter(r => r.id !== b.dataset.rm); draw(); }));
+      sh.box.querySelector('#r-save').addEventListener('click', async e => {
+        const title = sh.box.querySelector('#r-title').value.trim();
+        if (!title) { sh.box.querySelector('#r-err').textContent = 'Give it a title.'; return; }
+        const v = sh.box.querySelector('#r-dl').value, acc = sh.box.querySelector('#r-acc');
+        e.currentTarget.disabled = true;
+        try {
+          const g = await DB.addGiveaway({ account_id: acc && acc.value ? acc.value : null, title, source_text: d.source_text, source_url: d.source_url, outcome: 'pending', deadline: v ? new Date(v).toISOString() : null, requirements: d.requirements, notes: '' });
+          S.giveaways.unshift(g);
+          log('giveaway_added', 'info', `Added giveaway "${title}" with ${d.requirements.length} ${d.requirements.length === 1 ? 'step' : 'steps'}`);
+          sh.close(); location.hash = '#/giveaways/' + g.id; toast('Giveaway saved');
+        } catch (err) { sh.box.querySelector('#r-err').textContent = err.message; e.currentTarget.disabled = false; }
+      });
+    };
+    draw();
+  };
+  stepOne();
+}
+function openAddAccount() {
+  const sh = sheet('', { label: 'Add account' });
+  sh.set(`${sheetHead('Add account')}<div class="stack">
+    <label class="field"><span>Label <em>optional</em></span><input type="text" id="a-label" maxlength="60" placeholder="Main account" autocomplete="off"></label>
+    <div class="err" id="a-err" role="alert"></div>
+    <button class="btn block" id="a-tg" ${S.caps.login ? '' : 'disabled'}>${icon('send', 'sm')}Continue with Telegram</button>
+    <button class="btn secondary block" id="a-save">Save as label only</button>
+    <p class="small muted">${S.caps.login ? 'Continue with Telegram opens Telegram’s official login. The account is added only after Telegram confirms it.' : 'Telegram login is not available here yet, so only a label can be saved. A label is shown as not verified.'}</p></div>`);
+  const err = sh.box.querySelector('#a-err');
+  sh.box.querySelector('#a-tg').addEventListener('click', () => { const label = sh.box.querySelector('#a-label').value.trim(); sh.close(); openVerify({ label }); });
+  sh.box.querySelector('#a-save').addEventListener('click', async e => {
+    const label = sh.box.querySelector('#a-label').value.trim();
+    if (!label) { err.textContent = 'Enter a label.'; return; }
+    e.currentTarget.disabled = true;
+    try { const a = await DB.addAccount(label); S.accounts.push(a); log('account_added', 'info', `Added account label "${label}" (not verified)`); sh.close(); render(false); toast('Saved. Not verified yet'); }
+    catch (x) { err.textContent = x.message; e.currentTarget.disabled = false; }
+  });
+}
+function openVerify({ label, account }) {
+  const sh = sheet('', { label: 'Verify with Telegram' });
+  sh.set(`${sheetHead('Verify with Telegram')}<div class="stack">
+    <p class="muted" style="font-size:15px">You will go to Telegram’s official login page and come back here. Earn Loop will receive:</p>
+    <div class="group" style="background:var(--bg3)"><div class="row" style="min-height:48px"><span class="lead" style="background:var(--bg2)">${icon('user', 'sm')}</span><span class="grow"><div class="t" style="font-size:16px">Public profile</div><div class="d">Telegram ID, name, username, photo</div></span></div></div>
+    ${S.caps.bot ? `<button class="row" id="v-bot" role="checkbox" aria-checked="false" style="background:var(--bg3);border-radius:22px"><span class="chk"><svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></span><span class="grow"><div class="t" style="font-size:16px">Allow reminders on Telegram</div><div class="d">Lets the bot message you before deadlines. Optional.</div></span></button>` : ''}
+    <div class="note">${icon('lock', 'sm')}<span>Never shared: your phone number, password, login codes or messages. Earn Loop cannot act on your Telegram account.</span></div>
+    <div class="err" id="v-err" role="alert"></div>
+    <div class="btn-row"><button class="btn secondary" data-close>Cancel</button><button class="btn" id="v-go">Continue</button></div></div>`);
+  let bot = false;
+  const bb = sh.box.querySelector('#v-bot');
+  if (bb) bb.addEventListener('click', () => { bot = !bot; bb.setAttribute('aria-checked', bot); });
+  sh.box.querySelector('#v-go').addEventListener('click', async e => {
+    const b = e.currentTarget; b.disabled = true; b.innerHTML = icon('refresh', 'sm spin') + 'Opening Telegram';
+    try { await startTelegram({ label, account_id: account && account.id, bot_access: bot }); }
+    catch (x) { sh.box.querySelector('#v-err').textContent = x.message; b.disabled = false; b.textContent = 'Try again'; log('account_error', 'error', 'Could not start Telegram login: ' + x.message); }
+  });
+}
+function openEditAccount(a) {
+  const sh = sheet(`${sheetHead('Edit label')}<div class="stack"><label class="field"><span>Label</span><input type="text" id="e-label" maxlength="60" value="${esc(a.label)}"></label><div class="err" id="e-err" role="alert"></div><button class="btn block" id="e-save">Save</button></div>`, { label: 'Edit label' });
+  sh.box.querySelector('#e-save').addEventListener('click', async e => {
+    const label = sh.box.querySelector('#e-label').value.trim();
+    if (!label) { sh.box.querySelector('#e-err').textContent = 'Enter a label.'; return; }
+    e.currentTarget.disabled = true;
+    try { await DB.renameAccount(a.id, label); log('account_renamed', 'info', `Renamed account "${a.label}" to "${label}"`); a.label = label; sh.close(); render(false); toast('Label updated'); }
+    catch (x) { sh.box.querySelector('#e-err').textContent = x.message; e.currentTarget.disabled = false; }
+  });
+}
+function openEditGiveaway(g) {
+  const sh = sheet(`${sheetHead('Edit giveaway')}<div class="stack">
+    <label class="field"><span>Title</span><input type="text" id="x-title" maxlength="160" value="${esc(g.title)}"></label>
+    <label class="field"><span>Deadline</span><input type="datetime-local" id="x-dl" value="${g.deadline ? toLocalInput(g.deadline) : ''}"></label>
+    <label class="field"><span>Account</span><select id="x-acc">${acctOptions(g.account_id)}</select></label>
+    <div class="err" id="x-err" role="alert"></div><button class="btn block" id="x-save">Save</button></div>`, { label: 'Edit giveaway' });
+  sh.box.querySelector('#x-save').addEventListener('click', () => {
+    const title = sh.box.querySelector('#x-title').value.trim();
+    if (!title) { sh.box.querySelector('#x-err').textContent = 'Give it a title.'; return; }
+    const v = sh.box.querySelector('#x-dl').value, acc = sh.box.querySelector('#x-acc').value;
+    sh.close();
+    patchGiveaway(g.id, { title, deadline: v ? new Date(v).toISOString() : null, account_id: acc || null }, () => log('giveaway_edited', 'info', `Edited giveaway "${title}"`));
+  });
+}
+function openQuick() {
+  const sh = sheet(`${sheetHead('Quick actions')}<div class="group" style="background:var(--bg3)">
+    <button class="row" data-q="g"><span class="lead" style="background:var(--bg2)">${icon('gift', 'sm')}</span><span class="grow"><div class="t">Add giveaway</div><div class="d">Paste instructions or a public link</div></span>${icon('chev', 'sm faint')}</button>
+    <button class="row" data-q="a"><span class="lead" style="background:var(--bg2)">${icon('users', 'sm')}</span><span class="grow"><div class="t">Add account</div><div class="d">Verify with Telegram or save a label</div></span>${icon('chev', 'sm faint')}</button>
+    <button class="row" data-q="i"><span class="lead" style="background:var(--bg2)">${icon('upload', 'sm')}</span><span class="grow"><div class="t">Import data</div><div class="d">From an Earn Loop export</div></span>${icon('chev', 'sm faint')}</button></div>`, { label: 'Quick actions' });
+  sh.box.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]'); if (!q) return;
+    sh.close();
+    setTimeout(() => { if (q.dataset.q === 'g') openAddGiveaway(); else if (q.dataset.q === 'a') openAddAccount(); else $('#import-file').click(); }, 240);
+  });
+}
+function openTest() {
+  const cands = S.accounts.filter(a => a.status === 'verified' && a.bot_access);
+  if (!cands.length) return;
+  const sh = sheet('', { label: 'Test message' });
+  let sel = cands[0].id;
+  const preview = () => sh.set(`${sheetHead('Send a test message')}<div class="stack">
+    ${cands.length > 1 ? `<label class="field"><span>Account</span><select id="t-acc">${cands.map(a => `<option value="${esc(a.id)}" ${a.id === sel ? 'selected' : ''}>${esc(a.label)}</option>`).join('')}</select></label>` : ''}
+    <p class="muted" style="font-size:15px">The Earn Loop bot will send this to <b>${esc(cands.find(a => a.id === sel).label)}</b> on Telegram:</p>
+    <div class="card" style="background:var(--bg3);font-size:15px">Earn Loop test message. Telegram reminders are working for this account.</div>
+    <div class="err" id="t-err" role="alert"></div>
+    <div class="btn-row"><button class="btn secondary" data-close>Cancel</button><button class="btn" id="t-go">${icon('send', 'sm')}Send</button></div></div>`);
+  preview();
+  sh.box.addEventListener('change', e => { if (e.target.id === 't-acc') { sel = e.target.value; preview(); } });
+  sh.box.addEventListener('click', async e => {
+    if (!e.target.closest('#t-go')) return;
+    const b = e.target.closest('#t-go'); b.disabled = true; b.innerHTML = icon('refresh', 'sm spin') + 'Sending';
+    try {
+      const r = await DB.fn('send-test', { account_id: sel });
+      const a = S.accounts.find(x => x.id === sel); if (a) a.bot_verified_at = r.bot_verified_at;
+      sh.close(); render(false); toast('Test message sent');
+    } catch (x) {
+      sh.box.querySelector('#t-err').textContent = x.message + ' Open the bot in Telegram and press Start, then try again.';
+      b.disabled = false; b.innerHTML = icon('refresh', 'sm') + 'Retry'; log('reminder_test_failed', 'warn', 'Test message failed: ' + x.message);
+    }
+  });
+}
+
+/* ---------- actions ---------- */
+const ACT = {
+  go: d => { location.hash = '#/' + d.to; },
+  'open-giveaway': d => { location.hash = '#/giveaways/' + d.id; },
+  'add-giveaway': () => openAddGiveaway(),
+  'add-account': () => openAddAccount(),
+  'edit-account': d => { const a = S.accounts.find(x => x.id === d.id); if (a) openEditAccount(a); },
+  'verify-account': d => { const a = S.accounts.find(x => x.id === d.id); if (a) openVerify({ account: a }); },
+  'disconnect-account': async d => {
+    const a = S.accounts.find(x => x.id === d.id); if (!a) return;
+    if (!(await confirmSheet({ title: 'Disconnect account', body: `Remove "${a.label}" from Earn Loop? Your giveaways stay. This does not change your Telegram account.`, confirm: 'Disconnect', danger: true }))) return;
+    try { await DB.removeAccount(a.id); S.accounts = S.accounts.filter(x => x.id !== a.id); S.giveaways.forEach(g => { if (g.account_id === a.id) g.account_id = null; }); log('account_removed', 'info', `Disconnected account "${a.label}"`); render(false); toast('Account disconnected'); }
+    catch (e) { fail(e, 'Could not disconnect'); }
+  },
+  fab: () => { if (S.route.name === 'home') openQuick(); else if (S.route.name === 'accounts') openAddAccount(); else openAddGiveaway(); },
+  gfilter: d => { S.gfilter = d.v; render(false); },
+  afilter: d => { S.afilter = d.v; render(false); },
+  'toggle-req': d => {
+    const g = S.giveaways.find(x => x.id === d.g); if (!g) return;
+    const r = g.requirements.find(x => x.id === d.r); if (!r) return;
+    const reqs = g.requirements.map(x => x.id === r.id ? { ...x, done: !x.done } : x);
+    S.just = r.id;
+    const now = !r.done;
+    patchGiveaway(g.id, { requirements: reqs }, () => log('checklist', 'info', `${now ? 'Marked done' : 'Unmarked'}: ${r.text} (${g.title})`));
+  },
+  'req-step': d => {
+    const g = S.giveaways.find(x => x.id === d.g); if (!g) return;
+    const r = g.requirements.find(x => x.id === d.r); if (!r) return;
+    const c = Math.max(0, Math.min(r.target * 10, (r.count || 0) + (+d.d)));
+    const reqs = g.requirements.map(x => x.id === r.id ? { ...x, count: c } : x);
+    const reached = c >= r.target && (r.count || 0) < r.target;
+    if (reached) S.just = r.id;
+    patchGiveaway(g.id, { requirements: reqs }, reached ? () => log('checklist', 'info', `Reached ${r.target}: ${r.text} (${g.title})`) : null);
+  },
+  'remove-req': d => { const g = S.giveaways.find(x => x.id === d.g); if (!g) return; const r = g.requirements.find(x => x.id === d.r); patchGiveaway(g.id, { requirements: g.requirements.filter(x => x.id !== d.r) }, () => log('checklist', 'info', `Removed step: ${r ? r.text : ''} (${g.title})`)); },
+  'set-outcome': d => {
+    const g = S.giveaways.find(x => x.id === d.g); if (!g || g.outcome === d.v) return;
+    patchGiveaway(g.id, { outcome: d.v }, () => log('outcome', 'info', `Recorded "${outcomeLabel[d.v]}" for "${g.title}"`));
+  },
+  'edit-giveaway': d => { const g = S.giveaways.find(x => x.id === d.id); if (g) openEditGiveaway(g); },
+  'delete-giveaway': async d => {
+    const g = S.giveaways.find(x => x.id === d.id); if (!g) return;
+    if (!(await confirmSheet({ title: 'Delete giveaway', body: `Delete "${g.title}" and its checklist? This cannot be undone.`, confirm: 'Delete', danger: true }))) return;
+    try { await DB.removeGiveaway(g.id); S.giveaways = S.giveaways.filter(x => x.id !== g.id); log('giveaway_deleted', 'info', `Deleted giveaway "${g.title}"`); location.hash = '#/giveaways'; toast('Giveaway deleted'); }
+    catch (e) { fail(e, 'Could not delete'); }
+  },
+  'open-link': d => {
+    const u = safeUrl(d.url); if (!u) return;
+    window.open(u, '_blank', 'noopener,noreferrer');
+    if (d.g && d.r) { (S.opened[d.g] = S.opened[d.g] || []).includes(d.r) || S.opened[d.g].push(d.r); render(false); }
+  },
+  'open-next': d => {
+    const g = S.giveaways.find(x => x.id === d.g); if (!g) return;
+    const links = g.requirements.filter(r => r.url), opened = S.opened[g.id] || [];
+    const next = links.find(r => !opened.includes(r.id)); if (!next) return;
+    ACT['open-link']({ url: next.url, g: g.id, r: next.id });
+  },
+  theme: d => { S.settings.theme = d.v; applyTheme(d.v); render(false); enqueue(() => DB.saveSettings({ theme: d.v }).catch(e => fail(e, 'Could not save the theme'))); },
+  'toggle-setting': async d => {
+    const k = d.k;
+    if (k === 'browser') {
+      if (lsGet('earnloop.bn') === '1') { lsSet('earnloop.bn', '0'); render(false); return; }
+      if (!('Notification' in window)) return;
+      const p = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+      if (p === 'granted') { lsSet('earnloop.bn', '1'); toast('Browser notifications on'); } else toast('Notifications are blocked in your browser settings', 'error');
+      render(false); return;
+    }
+    const v = !S.settings[k]; S.settings[k] = v; render(false);
+    enqueue(() => DB.saveSettings({ [k]: v }).catch(e => { S.settings[k] = !v; render(false); fail(e, 'Could not save the setting'); }));
+  },
+  'test-telegram': () => openTest(),
+  export: () => {
+    const data = { app: 'earn-loop', version: 3, exported_at: nowIso(), settings: { theme: S.settings.theme, reminder_hours: S.settings.reminder_hours }, accounts: S.accounts.map(a => ({ label: a.label, status: a.status, username: a.username, name: a.name })), giveaways: S.giveaways.map(({ title, source_text, source_url, outcome, deadline, requirements, notes, created_at }) => ({ title, source_text, source_url, outcome, deadline, requirements, notes, created_at })) };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    const a = document.createElement('a'); a.href = url; a.download = `earn-loop-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    log('data_export', 'info', `Exported ${S.giveaways.length} giveaways`); toast('Export downloaded');
+  },
+  import: () => $('#import-file').click(),
+  clear: async () => {
+    if (!(await confirmSheet({ title: 'Clear all data', body: REMOTE ? 'This permanently deletes every giveaway, account and activity entry from your workspace. Export first if you might need them.' : 'This permanently deletes everything saved in this browser. Export first if you might need it.', confirm: 'Delete everything', danger: true }))) return;
+    try { await DB.clearAll(); S.accounts = []; S.giveaways = []; S.activity = []; S.settings = { ...DEFAULT_SETTINGS, theme: S.settings.theme }; render(false); toast('All data cleared'); }
+    catch (e) { fail(e, 'Could not clear data'); }
+  },
+  signout: async () => { await Remote.sb.auth.signOut(); S.user = null; renderAuth('in'); },
+  'auth-switch': d => renderAuth(d.m)
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (el && !el.disabled && ACT[el.dataset.act]) { e.preventDefault(); ACT[el.dataset.act](el.dataset, el, e); }
+  if (e.target.closest('#fab')) ACT.fab();
+});
+document.addEventListener('submit', async e => {
+  const f = e.target.closest('[data-form]'); if (!f) return;
+  e.preventDefault();
+  if (f.dataset.form === 'add-req') {
+    const g = S.giveaways.find(x => x.id === f.dataset.g), t = f.t.value.trim(); if (!g || !t) return;
+    const m = t.match(URL_RE), url = m ? safeUrl(m[0]) : null;
+    const r = { id: 'r' + Math.random().toString(36).slice(2, 10), type: 'task', text: t.slice(0, 200), done: false, ...(url ? { url } : {}) };
+    patchGiveaway(g.id, { requirements: [...g.requirements, r] }, () => log('checklist', 'info', `Added step: ${r.text} (${g.title})`));
+  }
+  if (f.dataset.form === 'auth') {
+    const mode = f.dataset.mode, email = f.email.value.trim(), pw = f.pw.value, btn = f.querySelector('button[type=submit]');
+    btn.disabled = true;
+    try {
+      if (mode === 'up') {
+        const { data, error } = await Remote.sb.auth.signUp({ email, password: pw, options: { emailRedirectTo: location.origin + location.pathname } });
+        if (error) throw error;
+        if (!data.session) { renderAuth('in', 'Check your email to confirm your address, then sign in.'); return; }
+        S.user = data.session.user;
+      } else {
+        const { data, error } = await Remote.sb.auth.signInWithPassword({ email, password: pw });
+        if (error) throw error;
+        S.user = data.session.user;
+      }
+      await startApp();
+    } catch (x) { renderAuth(mode, x.message || 'Could not sign in.'); }
+  }
+});
+document.addEventListener('change', e => {
+  const n = e.target.closest('[data-notes]');
+  if (n) { const g = S.giveaways.find(x => x.id === n.dataset.notes); if (g && g.notes !== n.value) { g.notes = n.value; enqueue(() => DB.updateGiveaway(g.id, { notes: n.value }).catch(x => fail(x, 'Could not save notes'))); } }
+  if (e.target.id === 'import-file') importFile(e.target);
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'rh') {
+    const v = +e.target.value; e.target.style.setProperty('--p', (v - 1) / 167 * 100 + '%');
+    $('#rh-val').textContent = v + (v === 1 ? ' hour' : ' hours');
+    S.settings.reminder_hours = v;
+    clearTimeout(window.__rhT); window.__rhT = setTimeout(() => enqueue(() => DB.saveSettings({ reminder_hours: v }).catch(x => fail(x, 'Could not save the setting'))), 400);
+  }
+});
+async function importFile(input) {
+  const f = input.files && input.files[0]; input.value = '';
+  if (!f) return;
+  try {
+    if (f.size > 5e6) throw new Error('That file is too large.');
+    const data = sanitizeImport(JSON.parse(await f.text()));
+    if (!data.giveaways.length) throw new Error('No giveaways found in that file.');
+    if (!(await confirmSheet({ title: 'Import giveaways', body: `Add ${data.giveaways.length} ${data.giveaways.length === 1 ? 'giveaway' : 'giveaways'} to your list? Existing items are kept. Accounts are not imported because they need to be verified again.`, confirm: 'Import' }))) return;
+    const added = await DB.addGiveaways(data.giveaways);
+    S.giveaways.unshift(...added);
+    log('data_import', 'info', `Imported ${added.length} giveaways`);
+    render(false); toast(`Imported ${added.length} ${added.length === 1 ? 'giveaway' : 'giveaways'}`);
+  } catch (e) { fail(e instanceof SyntaxError ? new Error('That file is not valid JSON.') : e, 'Import failed'); }
+}
+
+/* ---------- reminders (while the app is open) ---------- */
+function tick() {
+  document.querySelectorAll('[data-countdown]').forEach(el => { el.textContent = until(el.dataset.countdown); });
+  if (!S.ready || !S.settings.notify_in_app || lsGet('earnloop.bn') !== '1' || !('Notification' in window) || Notification.permission !== 'granted') return;
+  let seen; try { seen = JSON.parse(lsGet('earnloop.notified') || '[]'); } catch { seen = []; }
+  for (const g of S.giveaways) {
+    if (g.outcome !== 'pending' || !g.deadline || seen.includes(g.id)) continue;
+    const left = new Date(g.deadline) - Date.now();
+    if (left > 0 && left <= S.settings.reminder_hours * 36e5) {
+      try { new Notification('Giveaway ending soon', { body: `${g.title}. ${until(g.deadline)}.` }); } catch { /* ignore */ }
+      seen.push(g.id); lsSet('earnloop.notified', JSON.stringify(seen.slice(-200)));
+    }
+  }
+}
+
+/* ---------- boot ---------- */
+async function startApp() {
+  S.ready = false;
+  document.body.classList.remove('auth-mode');
+  $('#main').className = ''; $('#main').innerHTML = skeleton();
+  try {
+    await refresh();
+    if (REMOTE) { try { const c = await Remote.fn('status'); S.caps = { login: !!c.login, bot: !!c.bot, checked: true, error: '' }; } catch (e) { S.caps = { login: false, bot: false, checked: true, error: 'The Telegram backend is not reachable yet: ' + e.message }; } }
+  } catch (e) {
+    $('#main').innerHTML = emptyState('alert', 'Could not load your data', e.message || 'Check your connection.', `<button class="btn" onclick="location.reload()">Reload</button>`);
+    return;
+  }
+  S.ready = true; S.route = parseRoute();
+  await handleTelegramReturn();
+  S.route = parseRoute();
+  render(true);
+}
+window.addEventListener('hashchange', () => { S.route = parseRoute(); window.scrollTo(0, 0); render(true); });
+async function boot() {
+  const t = lsGet('earnloop.theme'); if (t) applyTheme(t);
+  try { await DB.init(); } catch (e) { $('#main').innerHTML = emptyState('alert', 'Could not start', e.message); return; }
+  if (REMOTE) {
+    const { data } = await Remote.sb.auth.getSession();
+    Remote.sb.auth.onAuthStateChange((ev, sess) => { if (ev === 'SIGNED_OUT') { S.user = null; renderAuth('in'); } else if (sess) S.user = sess.user; });
+    if (!data.session) { renderAuth('in'); return; }
+    S.user = data.session.user;
+  }
+  await startApp();
+  setInterval(tick, 60000); setTimeout(tick, 1500);
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+window.__earnloop = { version: VERSION };
+boot();
+})();
+</script>
+</body>
+</html>

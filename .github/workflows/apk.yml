@@ -1,0 +1,50 @@
+name: Build Android APK
+# Wraps the hosted website in a thin Android shell (Capacitor) and publishes a debug-signed APK to
+# the "latest" release. Install it by opening the download link on your phone and allowing installs
+# from your browser. The app loads the live site, so website updates reach the app without a rebuild.
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Deploy website (GitHub Pages)"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apk:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: android-actions/setup-android@v3
+      - name: Create Android project
+        run: |
+          OWNER="${GITHUB_REPOSITORY_OWNER,,}"
+          REPO="${GITHUB_REPOSITORY#*/}"
+          SITE="https://${OWNER}.github.io/${REPO}/"
+          mkdir -p shell/www && cd shell
+          echo '<!doctype html><title>Earn Loop</title>' > www/index.html
+          npm init -y >/dev/null
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat > capacitor.config.json <<JSON
+          { "appId": "app.earnloop.companion", "appName": "Earn Loop", "webDir": "www",
+            "server": { "url": "${SITE}", "androidScheme": "https",
+              "allowNavigation": ["oauth.telegram.org", "*.supabase.co", "t.me"] },
+            "backgroundColor": "#000000" }
+          JSON
+          npx cap add android
+          npx cap sync android
+      - name: Build debug APK
+        working-directory: shell/android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Publish release
+        run: |
+          cp shell/android/app/build/outputs/apk/debug/app-debug.apk earn-loop.apk
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest earn-loop.apk --title "Earn Loop (latest)" --notes "Debug-signed Android APK. Opens the hosted Earn Loop site." --latest
+        env:
+          GH_TOKEN: ${{ github.token }}
