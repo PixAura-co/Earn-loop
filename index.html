@@ -619,32 +619,32 @@ const Remote = {
   ck(r) { if (r.error) throw new Error(r.error.message || 'Request failed'); return r.data; },
   async load() {
     const [s, a, g, l] = await Promise.all([
-      this.sb.from('settings').select('*').maybeSingle(),
-      this.sb.from('tg_accounts').select('*').order('created_at', { ascending: true }),
-      this.sb.from('giveaways').select('*').order('created_at', { ascending: false }),
-      this.sb.from('activity').select('*').order('created_at', { ascending: false }).limit(300)
+      this.sb.from('el_settings').select('*').maybeSingle(),
+      this.sb.from('el_tg_accounts').select('*').order('created_at', { ascending: true }),
+      this.sb.from('el_giveaways').select('*').order('created_at', { ascending: false }),
+      this.sb.from('el_activity').select('*').order('created_at', { ascending: false }).limit(300)
     ]);
     return { settings: { ...DEFAULT_SETTINGS, ...(this.ck(s) || {}) }, accounts: this.ck(a) || [], giveaways: this.ck(g) || [], activity: this.ck(l) || [] };
   },
   async saveSettings(s) {
     const full = { owner_id: this.uid(), theme: S.settings.theme, notify_in_app: S.settings.notify_in_app, notify_telegram: S.settings.notify_telegram, reminder_hours: S.settings.reminder_hours, ...s };
-    this.ck(await this.sb.from('settings').upsert(full));
+    this.ck(await this.sb.from('el_settings').upsert(full));
     return full;
   },
-  async addAccount(label) { return this.ck(await this.sb.from('tg_accounts').insert({ label }).select().single()); },
-  async renameAccount(id, label) { return this.ck(await this.sb.from('tg_accounts').update({ label }).eq('id', id).select().single()); },
-  async removeAccount(id) { this.ck(await this.sb.from('tg_accounts').delete().eq('id', id)); },
-  async addGiveaway(g) { return this.ck(await this.sb.from('giveaways').insert(g).select().single()); },
-  async addGiveaways(list) { return this.ck(await this.sb.from('giveaways').insert(list).select()); },
-  async updateGiveaway(id, patch) { return this.ck(await this.sb.from('giveaways').update(patch).eq('id', id).select().single()); },
-  async removeGiveaway(id) { this.ck(await this.sb.from('giveaways').delete().eq('id', id)); },
-  async addActivity(a) { return this.ck(await this.sb.from('activity').insert(a).select().single()); },
+  async addAccount(label) { return this.ck(await this.sb.from('el_tg_accounts').insert({ label }).select().single()); },
+  async renameAccount(id, label) { return this.ck(await this.sb.from('el_tg_accounts').update({ label }).eq('id', id).select().single()); },
+  async removeAccount(id) { this.ck(await this.sb.from('el_tg_accounts').delete().eq('id', id)); },
+  async addGiveaway(g) { return this.ck(await this.sb.from('el_giveaways').insert(g).select().single()); },
+  async addGiveaways(list) { return this.ck(await this.sb.from('el_giveaways').insert(list).select()); },
+  async updateGiveaway(id, patch) { return this.ck(await this.sb.from('el_giveaways').update(patch).eq('id', id).select().single()); },
+  async removeGiveaway(id) { this.ck(await this.sb.from('el_giveaways').delete().eq('id', id)); },
+  async addActivity(a) { return this.ck(await this.sb.from('el_activity').insert(a).select().single()); },
   async clearAll() {
     const u = this.uid();
-    for (const t of ['giveaways', 'activity', 'tg_accounts', 'settings']) this.ck(await this.sb.from(t).delete().eq('owner_id', u));
+    for (const t of ['el_giveaways', 'el_activity', 'el_tg_accounts', 'el_settings']) this.ck(await this.sb.from(t).delete().eq('owner_id', u));
   },
   async fn(action, body = {}) {
-    const { data, error } = await this.sb.functions.invoke('tg', { body: { action, ...body } });
+    const { data, error } = await this.sb.functions.invoke('earnloop-tg', { body: { action, ...body } });
     if (error) {
       let msg = 'The server could not complete that request.';
       try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch { if (error.message) msg = error.message; }

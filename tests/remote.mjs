@@ -6,10 +6,10 @@ let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromiu
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const page0 = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('__SUPABASE_URL__', 'https://fake.supabase.co').replace('__SUPABASE_ANON_KEY__', 'anon-key-for-tests');
 const FAKE = `(() => {
-  const K = 'fake-sb'; const load = () => JSON.parse(localStorage.getItem(K) || '{"t":{"settings":[],"tg_accounts":[],"giveaways":[],"activity":[]},"user":null,"pw":{}}');
+  const K = 'fake-sb'; const load = () => JSON.parse(localStorage.getItem(K) || '{"t":{"el_settings":[],"el_tg_accounts":[],"el_giveaways":[],"el_activity":[]},"user":null,"pw":{}}');
   const save = d => localStorage.setItem(K, JSON.stringify(d));
   const id = () => 'u' + Math.random().toString(36).slice(2, 10);
-  const COL = { tg_accounts: { insert: ['label'], update: ['label'] } };
+  const COL = { el_tg_accounts: { insert: ['label'], update: ['label'] } };
   window.__calls = [];
   const q = (table) => {
     const st = { op: 'select', filters: [], order: null, limit: null, body: null, one: null, ret: false };
@@ -19,7 +19,7 @@ const FAKE = `(() => {
       const mine = rows.filter(r => r.owner_id === d.user.id);
       if (st.op === 'insert') { const arr = Array.isArray(st.body) ? st.body : [st.body];
         for (const b of arr) { const allowed = COL[table] && COL[table].insert; if (allowed) for (const k of Object.keys(b)) if (!allowed.includes(k)) return { data: null, error: { message: 'permission denied for column ' + k } }; }
-        out = arr.map(b => ({ id: id(), owner_id: d.user.id, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...(table === 'tg_accounts' ? { status: 'unverified', tg_sub: null, bot_access: false, bot_verified_at: null, picture_url: null, name: null, username: null, verified_at: null } : {}), ...(table === 'giveaways' ? { outcome: 'pending', notes: '' } : {}), ...b })); rows.push(...out); save(d); }
+        out = arr.map(b => ({ id: id(), owner_id: d.user.id, created_at: new Date().toISOString(), updated_at: new Date().toISOString(), ...(table === 'el_tg_accounts' ? { status: 'unverified', tg_sub: null, bot_access: false, bot_verified_at: null, picture_url: null, name: null, username: null, verified_at: null } : {}), ...(table === 'el_giveaways' ? { outcome: 'pending', notes: '' } : {}), ...b })); rows.push(...out); save(d); }
       else if (st.op === 'update') { const allowed = COL[table] && COL[table].update; if (allowed) for (const k of Object.keys(st.body)) if (!allowed.includes(k)) return { data: null, error: { message: 'permission denied for column ' + k } };
         out = mine.filter(match); out.forEach(r => Object.assign(r, st.body, { updated_at: new Date().toISOString() })); save(d); }
       else if (st.op === 'upsert') { const ex = mine.find(r => r.owner_id === st.body.owner_id); if (ex) Object.assign(ex, st.body); else rows.push({ ...st.body }); out = [st.body]; save(d); }
@@ -47,9 +47,9 @@ const FAKE = `(() => {
         case 'auth-start': if (!body.redirect_uri.startsWith('http://localhost')) return fail('This address is not registered for Telegram login'); localStorage.setItem('fake-pending', JSON.stringify(body)); return { data: { url: body.redirect_uri + '?code=CODE1&state=STATE1' } };
         case 'auth-callback': { if (body.state !== 'STATE1') return fail('Login session not found or already used. Start again.'); const p = JSON.parse(localStorage.getItem('fake-pending')); localStorage.removeItem('fake-pending');
           const acc = { id: id(), owner_id: d.user.id, label: p.label || 'Ada Lovelace', status: 'verified', tg_sub: '777', tg_user_id: 777, name: 'Ada Lovelace', username: 'ada', picture_url: null, bot_access: !!p.bot_access, bot_verified_at: null, verified_at: new Date().toISOString(), created_at: new Date().toISOString() };
-          d.t.tg_accounts.push(acc); d.t.activity.push({ id: id(), owner_id: d.user.id, type: 'account_added', level: 'info', message: 'Verified and added Telegram account @ada', created_at: new Date().toISOString() }); save(d); return { data: { account: acc, created: true } }; }
+          d.t.el_tg_accounts.push(acc); d.t.el_activity.push({ id: id(), owner_id: d.user.id, type: 'account_added', level: 'info', message: 'Verified and added Telegram account @ada', created_at: new Date().toISOString() }); save(d); return { data: { account: acc, created: true } }; }
         case 'fetch-post': if (!/t\\.me\\/\\w+\\/\\d+/.test(body.url)) return fail('Only public channel post links like t.me/channel/123 can be read'); return { data: { title: 'Promo channel', text: 'Weekly drop\\nJoin @promo_chan\\nEnds 30 Dec 2027', url: body.url } };
-        case 'send-test': { const a = d.t.tg_accounts.find(x => x.id === body.account_id); if (window.__failSend) return fail('Forbidden: bot can\\'t initiate conversation with a user'); a.bot_verified_at = new Date().toISOString(); save(d); return { data: { ok: true, bot_verified_at: a.bot_verified_at } }; }
+        case 'send-test': { const a = d.t.el_tg_accounts.find(x => x.id === body.account_id); if (window.__failSend) return fail('Forbidden: bot can\\'t initiate conversation with a user'); a.bot_verified_at = new Date().toISOString(); save(d); return { data: { ok: true, bot_verified_at: a.bot_verified_at } }; }
       } return fail('Unknown action'); } } }; } };
 })();`;
 const srv = http.createServer((q, r) => { const u = q.url.split('?')[0];
@@ -88,7 +88,7 @@ await step('reminders: test message needs a verified account, then enables the t
   await p.reload(); await p.waitForSelector('.seg'); assert.equal(await p.getAttribute('[data-k=notify_telegram]', 'aria-checked'), 'true');
 });
 await step('browser cannot write verified fields (grants enforced by the fake)', async () => {
-  const r = await p.evaluate(async () => { const c = window.supabase.createClient(); const a = await c.from('tg_accounts').insert({ label: 'x', status: 'verified' }).select().single(); const u = await c.from('tg_accounts').update({ status: 'verified' }).eq('label', 'Backup'); return [a.error && a.error.message, u.error && u.error.message]; });
+  const r = await p.evaluate(async () => { const c = window.supabase.createClient(); const a = await c.from('el_tg_accounts').insert({ label: 'x', status: 'verified' }).select().single(); const u = await c.from('el_tg_accounts').update({ status: 'verified' }).eq('label', 'Backup'); return [a.error && a.error.message, u.error && u.error.message]; });
   assert.match(r[0], /permission denied/); assert.match(r[1], /permission denied/);
 });
 await step('activity includes server and client events', async () => { await p.click('nav a[data-nav=activity]'); await p.waitForSelector('.act-i'); const t = await p.textContent('#main'); assert.ok(t.includes('Verified and added Telegram account @ada')); assert.ok(t.includes('Added giveaway')); });

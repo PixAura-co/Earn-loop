@@ -1,6 +1,6 @@
 // Earn Loop V3 Edge Function: Telegram login (OpenID Connect), public post reader,
 // test messages and deadline reminders. Deploy with:
-//   supabase functions deploy tg --no-verify-jwt
+//   supabase functions deploy earnloop-tg --no-verify-jwt
 // (the function checks the Supabase session itself, and the cron secret for reminders)
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { bytesToB64url, verifyIdToken, type Jwk } from "./jwt.ts";
@@ -60,7 +60,7 @@ async function requireUser(req: Request) {
 }
 
 async function logActivity(owner: string, type: string, level: "info" | "warn" | "error", message: string) {
-  await admin.from("activity").insert({ owner_id: owner, type, level, message: message.slice(0, 480) });
+  await admin.from("el_activity").insert({ owner_id: owner, type, level, message: message.slice(0, 480) });
 }
 
 // ---- JWKS cache -----------------------------------------------------------
@@ -89,16 +89,16 @@ async function authStart(userId: string, body: any) {
 
   let accountId: string | null = null;
   if (body.account_id) {
-    const { data } = await admin.from("tg_accounts").select("id").eq("id", String(body.account_id)).eq("owner_id", userId).maybeSingle();
+    const { data } = await admin.from("el_tg_accounts").select("id").eq("id", String(body.account_id)).eq("owner_id", userId).maybeSingle();
     if (!data) throw new HttpError(404, "Account not found");
     accountId = data.id;
   }
 
-  await admin.from("tg_auth_states").delete().lt("created_at", new Date(Date.now() - 15 * 60_000).toISOString());
+  await admin.from("el_tg_auth_states").delete().lt("created_at", new Date(Date.now() - 15 * 60_000).toISOString());
 
   const state = rand(32), verifier = rand(48), nonce = rand(16);
   const challenge = bytesToB64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
-  const { error } = await admin.from("tg_auth_states").insert({
+  const { error } = await admin.from("el_tg_auth_states").insert({
     state, user_id: userId, code_verifier: verifier, nonce, redirect_uri: redirectUri,
     label, account_id: accountId, bot_access: botAccess,
   });
@@ -122,9 +122,9 @@ async function authCallback(userId: string, body: any) {
   const code = String(body.code ?? ""), state = String(body.state ?? "");
   if (!code || !state || code.length > 2000 || state.length > 200) throw new HttpError(400, "Missing login details");
 
-  const { data: st } = await admin.from("tg_auth_states").select("*").eq("state", state).eq("user_id", userId).maybeSingle();
+  const { data: st } = await admin.from("el_tg_auth_states").select("*").eq("state", state).eq("user_id", userId).maybeSingle();
   if (!st) throw new HttpError(400, "Login session not found or already used. Start again.");
-  await admin.from("tg_auth_states").delete().eq("state", state); // one time use
+  await admin.from("el_tg_auth_states").delete().eq("state", state); // one time use
   if (Date.now() - new Date(st.created_at).getTime() > 10 * 60_000) throw new HttpError(400, "Login took too long. Start again.");
 
   const res = await fetch(`${ISSUER}/token`, {
@@ -163,24 +163,24 @@ async function authCallback(userId: string, body: any) {
   };
   if (st.bot_access) fields.bot_access = true;
 
-  const { data: bySub } = await admin.from("tg_accounts").select("*").eq("owner_id", userId).eq("tg_sub", sub).maybeSingle();
+  const { data: bySub } = await admin.from("el_tg_accounts").select("*").eq("owner_id", userId).eq("tg_sub", sub).maybeSingle();
   let account: any, created = false;
 
   if (st.account_id) {
-    const { data: target } = await admin.from("tg_accounts").select("*").eq("id", st.account_id).eq("owner_id", userId).maybeSingle();
+    const { data: target } = await admin.from("el_tg_accounts").select("*").eq("id", st.account_id).eq("owner_id", userId).maybeSingle();
     if (!target) throw new HttpError(404, "Account not found");
     if (target.tg_sub && target.tg_sub !== sub) throw new HttpError(409, "That is a different Telegram account from the one you are reconnecting");
     if (bySub && bySub.id !== target.id) throw new HttpError(409, `That Telegram account is already added as "${bySub.label}"`);
-    const { data, error } = await admin.from("tg_accounts").update(fields).eq("id", target.id).select().single();
+    const { data, error } = await admin.from("el_tg_accounts").update(fields).eq("id", target.id).select().single();
     if (error) throw new HttpError(500, "Could not save the account");
     account = data;
   } else if (bySub) {
-    const { data, error } = await admin.from("tg_accounts").update(fields).eq("id", bySub.id).select().single();
+    const { data, error } = await admin.from("el_tg_accounts").update(fields).eq("id", bySub.id).select().single();
     if (error) throw new HttpError(500, "Could not save the account");
     account = data;
   } else {
     const label = st.label || str(claims.name) || "Telegram account";
-    const { data, error } = await admin.from("tg_accounts").insert({ owner_id: userId, label, ...fields }).select().single();
+    const { data, error } = await admin.from("el_tg_accounts").insert({ owner_id: userId, label, ...fields }).select().single();
     if (error) throw new HttpError(500, "Could not save the account");
     account = data;
     created = true;
@@ -204,7 +204,7 @@ async function tgSend(chatId: number, text: string) {
 }
 
 async function sendTest(userId: string, body: any) {
-  const { data: a } = await admin.from("tg_accounts").select("*").eq("id", String(body.account_id ?? "")).eq("owner_id", userId).maybeSingle();
+  const { data: a } = await admin.from("el_tg_accounts").select("*").eq("id", String(body.account_id ?? "")).eq("owner_id", userId).maybeSingle();
   if (!a) throw new HttpError(404, "Account not found");
   if (a.status !== "verified" || !a.tg_user_id) throw new HttpError(400, "Verify this account with Telegram first");
   if (!a.bot_access) throw new HttpError(400, "Reminders were not allowed for this account. Reconnect and allow them.");
@@ -215,7 +215,7 @@ async function sendTest(userId: string, body: any) {
     throw new HttpError(502, (e as Error).message);
   }
   const now = new Date().toISOString();
-  await admin.from("tg_accounts").update({ bot_verified_at: now }).eq("id", a.id);
+  await admin.from("el_tg_accounts").update({ bot_verified_at: now }).eq("id", a.id);
   await logActivity(userId, "reminder_test", "info", "Test message delivered to Telegram");
   return { ok: true, bot_verified_at: now };
 }
@@ -236,17 +236,17 @@ async function fetchPost(body: any) {
 }
 
 async function reminders() {
-  const { data: prefs } = await admin.from("settings").select("owner_id, reminder_hours").eq("notify_telegram", true).limit(500);
+  const { data: prefs } = await admin.from("el_settings").select("owner_id, reminder_hours").eq("notify_telegram", true).limit(500);
   let sent = 0, failed = 0;
   for (const p of prefs ?? []) {
     const nowIso = new Date().toISOString();
     const until = new Date(Date.now() + p.reminder_hours * 3600_000).toISOString();
-    const { data: gs } = await admin.from("giveaways")
+    const { data: gs } = await admin.from("el_giveaways")
       .select("id,title,deadline,requirements,account_id")
       .eq("owner_id", p.owner_id).eq("outcome", "pending").is("reminded_at", null)
       .gt("deadline", nowIso).lte("deadline", until).limit(20);
     if (!gs?.length) continue;
-    const { data: accts } = await admin.from("tg_accounts").select("id,tg_user_id")
+    const { data: accts } = await admin.from("el_tg_accounts").select("id,tg_user_id")
       .eq("owner_id", p.owner_id).eq("status", "verified").not("bot_verified_at", "is", null).not("tg_user_id", "is", null);
     if (!accts?.length) continue;
     for (const g of gs) {
@@ -256,7 +256,7 @@ async function reminders() {
       const acct = accts.find((a) => a.id === g.account_id) ?? accts[0];
       try {
         await tgSend(acct.tg_user_id, `Earn Loop reminder\n${g.title}\nEnds in about ${hrs} hour${hrs === 1 ? "" : "s"}. ${open} of ${reqs.length} steps still open.`);
-        await admin.from("giveaways").update({ reminded_at: new Date().toISOString() }).eq("id", g.id);
+        await admin.from("el_giveaways").update({ reminded_at: new Date().toISOString() }).eq("id", g.id);
         await logActivity(p.owner_id, "reminder_sent", "info", `Telegram reminder sent for "${g.title}"`);
         sent++;
       } catch (e) {

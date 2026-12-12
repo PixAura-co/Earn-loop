@@ -27,7 +27,7 @@ Earn Loop never asks for a Telegram password, login code or session string.
 You need a free [Supabase](https://supabase.com) project, a Telegram bot, and this repo on GitHub.
 
 ### 1. Database
-Open the Supabase SQL editor and run `supabase/schema.sql`. It creates the tables, row level security and column grants. Browsers can only write an account's label. Verified fields can only be written by the Edge Function.
+(Already applied to the connected Supabase project. Tables are prefixed `el_` so they sit safely beside other apps.) Otherwise open the Supabase SQL editor and run `supabase/schema.sql`. It creates the tables, row level security and column grants. Browsers can only write an account's label. Verified fields can only be written by the Edge Function.
 
 In Authentication settings set **Site URL** to your site address (step 4). For a quick start, turn off "Confirm email".
 
@@ -41,7 +41,7 @@ In Authentication settings set **Site URL** to your site address (step 4). For a
 npm i -g supabase
 supabase login
 supabase link --project-ref YOUR_PROJECT_REF
-supabase functions deploy tg --no-verify-jwt
+supabase functions deploy earnloop-tg --no-verify-jwt   # already deployed to the connected project
 supabase secrets set \
   TG_CLIENT_ID=... TG_CLIENT_SECRET=... \
   APP_URL=https://YOURNAME.github.io/earn-loop/ \
@@ -64,7 +64,7 @@ Optional reminder schedule: enable `pg_cron` and `pg_net`, then uncomment and fi
 ### 4. Website on GitHub Pages
 1. Push this repo to GitHub (branch `main`).
 2. **Settings > Pages > Source: GitHub Actions**.
-3. **Settings > Secrets and variables > Actions > Variables**: add `SUPABASE_URL` and `SUPABASE_ANON_KEY` (Project settings > API; the anon key is public by design).
+3. The workflow already defaults to the connected Supabase project. To point at another one, add Actions variables `SUPABASE_URL` and `SUPABASE_ANON_KEY` (the anon key is public by design).
 4. Push or run the **Deploy website** workflow. The site appears at `https://YOURNAME.github.io/REPO/`.
 
 Using Netlify instead: edit the two `__SUPABASE_...__` values at the top of the script in `index.html`, then upload the file with `manifest.json`, `sw.js` and the icons.
