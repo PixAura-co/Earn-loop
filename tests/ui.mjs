@@ -85,7 +85,18 @@ await step('delete giveaway with confirmation, then clear all', async () => {
   await p.click('nav a[data-nav=settings]'); await p.click('[data-act=clear]'); await p.click('#cf-ok'); await p.waitForSelector('.toast:has-text("cleared")');
   await p.click('nav a[data-nav=home]'); await p.waitForSelector('text=Get started');
 });
-await step('keyboard: Escape closes sheets; no script errors', async () => { await p.click('[data-act=add-giveaway] >> nth=0'); await p.waitForSelector('.sheet'); await p.keyboard.press('Escape'); await p.waitForSelector('.sheet', { state: 'detached' }); assert.deepEqual(errors.filter(e => !/Failed to load resource/.test(e)), []); });
+await step('guided run: open, confirm, skip, referral count, finish', async () => {
+  await p.click('nav a[data-nav=giveaways]'); await p.click('#fab'); await p.waitForSelector('#g-text');
+  await p.fill('#g-text', 'Run test\nJoin @run_chan_one\nStart @run_reward_bot\nInvite 2 friends\nShare this post'); await p.click('#g-go'); await p.waitForSelector('#r-title'); await p.click('#r-save'); await p.waitForSelector('[data-act=run]');
+  await p.click('[data-act=run]'); await p.waitForSelector('#run-main'); assert.match(await p.textContent('.sheet:has(#run-main)'), /Step 1 of 4/); assert.match(await p.textContent('#run-main'), /Open channel in Telegram/);
+  const [pop] = await Promise.all([ctx.waitForEvent('page'), p.click('#run-main')]); await pop.close();
+  assert.match(await p.textContent('#run-main'), /I did it, next/); await p.click('#run-main'); await p.waitForSelector('text=Step 2 of 4');
+  await p.click('#run-skip'); await p.waitForSelector('text=Step 3 of 4'); assert.match(await p.textContent('#run-main'), /I did it \(1 of 2\)/);
+  await p.click('#run-main'); await p.waitForSelector('text=(2 of 2)'); await p.click('#run-main'); await p.waitForSelector('text=Step 4 of 4'); await p.click('#run-main'); await p.waitForSelector('text=All steps handled');
+  await p.click('.sheet:has-text("All steps handled") [data-close] >> nth=-1'); await wait(400);
+  assert.match(await p.textContent('.hero'), /3 of 4 steps/);
+});
+await step('keyboard: Escape closes sheets; no script errors', async () => { await p.click('nav a[data-nav=home]'); await p.click('#fab'); await p.waitForSelector('[data-q=g]'); await p.keyboard.press('Escape'); await p.waitForSelector('.sheet', { state: 'detached' }); await p.click('nav a[data-nav=giveaways]'); await p.click('#fab'); await p.waitForSelector('.sheet'); await p.keyboard.press('Escape'); await p.waitForSelector('.sheet', { state: 'detached' }); assert.deepEqual(errors.filter(e => !/Failed to load resource/.test(e)), []); });
 
 // responsive checks
 await step('no horizontal scroll on phone, tablet, desktop; nav layout adapts', async () => {

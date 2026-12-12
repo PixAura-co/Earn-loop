@@ -858,6 +858,7 @@ function pageGiveaway(id) {
   <div ${R('hero')}><div class="ringbox"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" style="stroke-dashoffset:${off}"/></svg><b>${p.pct}%</b></div><div><div style="font-size:20px;font-weight:600">${p.done} of ${p.total} steps</div><p class="muted small" style="margin-top:4px">Ticks are your own record. Telegram does not tell apps whether you finished a step.</p></div></div>
   <div ${R('seg')} role="radiogroup" aria-label="Result" style="--n:4;--i:${oi};margin-bottom:6px">${['pending', 'won', 'lost', 'ineligible'].map(k => `<button role="radio" aria-checked="${g.outcome === k}" data-act="set-outcome" data-g="${esc(g.id)}" data-v="${k}">${outcomeLabel[k]}</button>`).join('')}</div>
   ${g.outcome === 'pending' && g.deadline && new Date(g.deadline) < Date.now() ? `<p ${R('small muted')} style="margin:8px 4px 0">This giveaway has ended. Record the result when you know it.</p>` : ''}
+  ${g.outcome === 'pending' && (g.requirements || []).some(r => !reqDone(r) && r.type !== 'condition') ? `<div ${R()} style="margin-top:22px"><button class="btn block" data-act="run" data-g="${esc(g.id)}">${icon('send', 'sm')}Guided run</button></div>` : ''}
   <div class="section-title">Checklist</div>
   <div ${R('group')}>${(g.requirements || []).length ? g.requirements.map(r => reqRow(g, r)).join('') : `<div class="req"><span class="muted">No steps yet. Add one below.</span></div>`}</div>
   <form ${R('inline')} style="margin-top:12px" data-form="add-req" data-g="${esc(g.id)}"><input type="text" name="t" maxlength="200" placeholder="Add a step" aria-label="New step" autocomplete="off"><button class="btn sm" type="submit" style="height:48px">Add</button></form>
@@ -1133,10 +1134,64 @@ function openTest() {
   });
 }
 
+function openRun(gid) {
+  const g0 = S.giveaways.find(x => x.id === gid); if (!g0) return;
+  const queue = g0.requirements.filter(r => !reqDone(r) && r.type !== 'condition').map(r => r.id);
+  if (!queue.length) { toast('Nothing left to do'); return; }
+  let i = 0, opened = false, copyMode = false;
+  const sh = sheet('', { label: 'Guided run' });
+  const cur = () => { const g = S.giveaways.find(x => x.id === gid); return g && g.requirements.find(r => r.id === queue[i]); };
+  const advance = () => { i++; opened = false; draw(); };
+  const complete = r => {
+    const g = S.giveaways.find(x => x.id === gid);
+    const reqs = g.requirements.map(x => x.id === r.id ? (r.target ? { ...x, count: (x.count || 0) + 1 } : { ...x, done: true }) : x);
+    const finished = r.target ? ((r.count || 0) + 1) >= r.target : true;
+    S.just = r.id;
+    patchGiveaway(gid, { requirements: reqs }, () => log('checklist', 'info', `${finished ? 'Marked done' : 'Counted one'}: ${r.text} (${g.title})`));
+    return finished;
+  };
+  const draw = () => {
+    const g = S.giveaways.find(x => x.id === gid);
+    if (!g) { sh.close(); return; }
+    const r = cur();
+    if (!r) {
+      const p = progressOf(g.requirements);
+      sh.set(`${sheetHead('All steps handled')}<div class="stack"><p class="muted" style="font-size:15px">${p.done} of ${p.total} steps are marked done. Check the list for anything you skipped.</p><button class="btn block" data-close>Close</button></div>`);
+      return;
+    }
+    const hasLink = !!r.url;
+    const primary = hasLink && !opened ? (copyMode ? 'Copy link' : r.type === 'bot' ? 'Open bot in Telegram' : r.type === 'join' ? 'Open channel in Telegram' : 'Open link') : (r.target ? `I did it (${(r.count || 0) + 1} of ${r.target})` : 'I did it, next');
+    sh.set(`${sheetHead(`Step ${i + 1} of ${queue.length}`)}<div class="stack">
+      <div class="bar"><i style="width:${Math.round(i / queue.length * 100)}%"></i></div>
+      <div class="seg" role="radiogroup" aria-label="Which Telegram" style="--n:2;--i:${copyMode ? 1 : 0}"><button role="radio" aria-checked="${!copyMode}" id="run-m0">Default Telegram</button><button role="radio" aria-checked="${copyMode}" id="run-m1">Another app</button></div>
+      <div class="card" style="background:var(--bg3)"><div class="kind" style="display:flex;gap:6px;align-items:center;font-size:13px;color:var(--text2);margin-bottom:6px">${icon(kindIcon[r.type], 'sm')}${kindLabel[r.type]}</div><div style="font-size:19px;font-weight:600;line-height:1.3">${esc(r.text)}</div>${hasLink ? `<div class="small muted trunc" style="margin-top:6px">${esc(r.url)}</div>` : ''}</div>
+      <p class="small muted">${hasLink && !opened ? (copyMode ? 'Copies the link. Paste it into the Telegram app that has this account, tap Join or Start there, then come back.' : 'Opens your default Telegram app. Tap Join or Start there yourself, then come back.') : hasLink ? 'Finished it in Telegram? Mark it done to move on.' : 'Do this step, then mark it done.'}</p>
+      <button class="btn block" id="run-main">${esc(primary)}</button>
+      <div class="btn-row"><button class="btn secondary" id="run-skip">Skip</button>${hasLink && opened ? `<button class="btn secondary" id="run-again">Open again</button>` : ''}${hasLink ? `<button class="btn secondary" id="run-copy">Copy link</button>` : ''}</div></div>`);
+    sh.box.querySelector('#run-main').addEventListener('click', async () => {
+      if (hasLink && !opened) {
+        if (copyMode) { try { await navigator.clipboard.writeText(r.url); toast('Link copied'); } catch { toast('Could not copy. Long-press the link instead.', 'error'); } }
+        else window.open(safeUrl(r.url), '_blank', 'noopener,noreferrer');
+        opened = true; draw(); return;
+      }
+      const finished = complete(r);
+      if (finished) advance(); else draw();
+    });
+    sh.box.querySelector('#run-m0').addEventListener('click', () => { copyMode = false; draw(); });
+    sh.box.querySelector('#run-m1').addEventListener('click', () => { copyMode = true; draw(); });
+    sh.box.querySelector('#run-skip').addEventListener('click', advance);
+    const again = sh.box.querySelector('#run-again'); if (again) again.addEventListener('click', () => window.open(safeUrl(r.url), '_blank', 'noopener,noreferrer'));
+    const cp = sh.box.querySelector('#run-copy');
+    if (cp) cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(r.url); toast('Link copied'); } catch { toast('Could not copy. Long-press the link instead.', 'error'); } });
+  };
+  draw();
+}
+
 /* ---------- actions ---------- */
 const ACT = {
   go: d => { location.hash = '#/' + d.to; },
   'open-giveaway': d => { location.hash = '#/giveaways/' + d.id; },
+  run: d => openRun(d.g),
   'add-giveaway': () => openAddGiveaway(),
   'add-account': () => openAddAccount(),
   'edit-account': d => { const a = S.accounts.find(x => x.id === d.id); if (a) openEditAccount(a); },
