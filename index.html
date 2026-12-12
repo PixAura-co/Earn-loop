@@ -318,7 +318,7 @@ details.card summary .ic{transition:transform .25s}
 <script>
 (() => {
 'use strict';
-const VERSION = '3.0.0';
+const VERSION = '3.0.1';
 /* Filled in at deploy time (see README). The anon key is public by design. Never put a service role key here. */
 const CONFIG = { SUPABASE_URL: '__SUPABASE_URL__', SUPABASE_ANON_KEY: '__SUPABASE_ANON_KEY__' };
 const SUPABASE_CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
@@ -607,12 +607,20 @@ const Local = {
 const Remote = {
   sb: null,
   async init() {
-    await new Promise((res, rej) => {
-      if (window.supabase) return res();
+    const load = src => new Promise((res, rej) => {
       const s = document.createElement('script');
-      s.src = SUPABASE_CDN; s.onload = res; s.onerror = () => rej(new Error('Could not load the sync library. Check your connection and reload.'));
+      s.src = src; s.onload = res; s.onerror = () => { s.remove(); rej(new Error('load')); };
       document.head.appendChild(s);
     });
+    if (!window.supabase) {
+      /* Own copy first (same origin, works offline and behind CDN blocks), public CDN as a fallback. */
+      try { await load('supabase.min.js'); }
+      catch (e) {
+        try { await load(SUPABASE_CDN); }
+        catch (e2) { throw new Error('Could not load the sync library. Check your connection and reload.'); }
+      }
+      if (!window.supabase) throw new Error('Could not load the sync library. Check your connection and reload.');
+    }
     this.sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   },
   uid() { return S.user && S.user.id; },

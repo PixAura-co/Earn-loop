@@ -57,7 +57,7 @@ const srv = http.createServer((q, r) => { const u = q.url.split('?')[0];
   const f = path.join(root, u); fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); } else { r.writeHead(200, { 'content-type': u.endsWith('.json') ? 'application/json' : u.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }); r.end(d); } }); }).listen(0);
 const base = `http://localhost:${srv.address().port}/`;
 const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-await ctx.route('**/@supabase/supabase-js@*/**', r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
+await ctx.route(/supabase(\.min)?\.js|@supabase\/supabase-js@/, r => r.fulfill({ contentType: 'text/javascript', body: FAKE }));
 const p = await ctx.newPage(); const errors = []; p.on('pageerror', e => errors.push(e.message));
 let ok = 0; const step = async (n, f) => { try { await f(); ok++; console.log('ok   ' + n); } catch (e) { console.error('FAIL ' + n + '\n' + e.message); process.exitCode = 1; } };
 const wait = ms => p.waitForTimeout(ms);

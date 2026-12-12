@@ -32,7 +32,7 @@ jobs:
           SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFxbnpjZHV6cGRkYWpqeWNkb25lIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEyOTc2MjYsImV4cCI6MjEwNjg3MzYyNn0.hh5QDz4SxNOkOJSS0McusEEFQ8TimNgRBheZFu5qoik' }}
         run: |
           mkdir dist
-          cp index.html manifest.json sw.js icon.svg icon-192.png icon-512.png icon-maskable-512.png dist/
+          cp index.html manifest.json sw.js icon.svg icon-192.png icon-512.png icon-maskable-512.png supabase.min.js dist/
           if [ -n "$SUPABASE_URL" ] && [ -n "$SUPABASE_ANON_KEY" ]; then
             sed -i "s|__SUPABASE_URL__|${SUPABASE_URL}|; s|__SUPABASE_ANON_KEY__|${SUPABASE_ANON_KEY}|" dist/index.html
             echo "Supabase configuration injected."
